@@ -1,0 +1,21 @@
+policy,time,event,new_version,training_cutoff,training_rows,fit_seconds
+scheduled,2011-04-02 00:15:00,retrain_scheduled,2.0,2011-04-02 00:15:00,8064.0,0.2
+scheduled,2011-04-09 00:15:00,retrain_scheduled,3.0,2011-04-09 00:15:00,8736.0,0.3
+scheduled,2011-04-16 00:15:00,retrain_scheduled,4.0,2011-04-16 00:15:00,9408.0,0.3
+triggered,2011-03-28 00:15:00,retrain_alert,2.0,2011-03-28 00:15:00,7584.0,0.2
+triggered,2011-04-03 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-04 00:15:00,retrain_alert,3.0,2011-04-04 00:15:00,8256.0,0.2
+triggered,2011-04-06 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-07 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-08 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-09 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-10 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-11 00:15:00,retrain_alert,4.0,2011-04-11 00:15:00,8928.0,0.2
+triggered,2011-04-13 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-14 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-15 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-16 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-17 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-18 00:15:00,retrain_alert,5.0,2011-04-18 00:15:00,9600.0,0.3
+triggered,2011-04-22 00:15:00,suppressed_by_cooldown,,,,
+triggered,2011-04-23 00:15:00,suppressed_by_cooldown,,,,
