@@ -1,0 +1,23 @@
+policy,time,event,model_version_after,training_cutoff,training_rows,validation_start,cand_mae,cand_rmse,inc_mae,inc_rmse,fit_seconds
+scheduled,2011-04-02 00:15:00,promoted_scheduled,2.0,2011-03-19 00:15:00,6720.0,2011-03-19 00:15:00,4.262,5.881,4.286,5.893,0.2
+scheduled,2011-04-09 00:15:00,promoted_scheduled,3.0,2011-03-26 00:15:00,7392.0,2011-03-26 00:15:00,7.067,10.295,7.536,11.092,0.2
+scheduled,2011-04-16 00:15:00,rejected_scheduled,3.0,2011-04-02 00:15:00,8064.0,2011-04-02 00:15:00,11.853,15.37,11.821,15.308,0.2
+triggered,2011-03-28 00:15:00,promoted_alert,2.0,2011-03-14 00:15:00,6240.0,2011-03-14 00:15:00,4.159,5.677,4.24,5.749,0.2
+triggered,2011-04-03 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-04 00:15:00,promoted_alert,3.0,2011-03-21 00:15:00,6912.0,2011-03-21 00:15:00,4.297,5.918,4.307,5.958,0.2
+triggered,2011-04-06 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-07 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-08 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-09 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-10 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-11 00:15:00,rejected_alert,3.0,2011-03-28 00:15:00,7584.0,2011-03-28 00:15:00,8.646,12.542,8.565,12.334,0.2
+triggered,2011-04-13 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-14 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-15 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-16 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-17 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-18 00:15:00,rejected_alert,3.0,2011-04-04 00:15:00,8256.0,2011-04-04 00:15:00,13.79,17.373,13.309,16.802,0.2
+triggered,2011-04-20 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-21 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-22 00:15:00,suppressed_by_cooldown,,,,,,,,,
+triggered,2011-04-23 00:15:00,suppressed_by_cooldown,,,,,,,,,

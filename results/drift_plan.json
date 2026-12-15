@@ -1,6 +1,6 @@
 {
   "evaluation_length_weeks": 4,
-  "injection_after_days": 7,
+  "injection_after_days": 10,
   "start_points": [
     "2011-06-06",
     "2012-06-04",
@@ -12,5 +12,6 @@
     "pattern_shift": "daily pattern moves 4 steps (1 hour) later"
   },
   "random_seed": "not needed (no randomness)",
-  "note": "Chosen and recorded before running any comparison."
+  "note": "Chosen and recorded before running any comparison.",
+  "revision_note": "Day 8: injection moved from day 7 to day 10 so it does not line up with the 7-day schedule. Done before any evaluation run."
 }
