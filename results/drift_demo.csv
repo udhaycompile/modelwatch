@@ -1,0 +1,4 @@
+scenario,PSI_max_after,drift_flag,MAE_first_day,MAE_last_day,alert_on_day
+level_shift,3.216,YES,15.33,12.4,2
+variability_shift,0.926,YES,8.1,6.33,2
+pattern_shift,0.231,small,7.95,5.36,2

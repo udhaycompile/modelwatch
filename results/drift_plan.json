@@ -1,0 +1,16 @@
+{
+  "evaluation_length_weeks": 4,
+  "injection_after_days": 7,
+  "start_points": [
+    "2011-06-06",
+    "2012-06-04",
+    "2013-06-03"
+  ],
+  "scenarios": {
+    "level_shift": "+20% after the injection point",
+    "variability_shift": "+30% deviation from the past-96-step average",
+    "pattern_shift": "daily pattern moves 4 steps (1 hour) later"
+  },
+  "random_seed": "not needed (no randomness)",
+  "note": "Chosen and recorded before running any comparison."
+}
