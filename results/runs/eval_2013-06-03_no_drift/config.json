@@ -1,0 +1,65 @@
+{
+  "dataset": "UCI ElectricityLoadDiagrams20112014 (DOI 10.24432/C58C86, CC BY 4.0)",
+  "series": "MT_250",
+  "date_ranges": {
+    "series": [
+      "2011-01-01 00:15:00",
+      "2015-01-01 00:00:00"
+    ],
+    "evaluation_window": [
+      "2013-06-03 00:00:00",
+      28
+    ],
+    "split": {
+      "train": [
+        "2011-01-01 00:15:00",
+        "2011-02-26 00:15:00"
+      ],
+      "calibration": [
+        "2011-02-26 00:15:00",
+        "2011-03-12 00:15:00"
+      ],
+      "validation": [
+        "2011-03-12 00:15:00",
+        "2011-03-26 00:15:00"
+      ],
+      "evaluation": "NOT USED YET - kept for Day 10"
+    }
+  },
+  "features": [
+    "lag_1",
+    "lag_96",
+    "lag_672",
+    "hour",
+    "weekday"
+  ],
+  "model": {
+    "type": "RandomForestRegressor",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "policy_settings": {
+    "schedule_days": 7,
+    "cooldown_days": 7,
+    "alerts_in_a_row": 2,
+    "validation_days": 14
+  },
+  "alert_threshold_mae": 4.291,
+  "scenario": {
+    "type": "no_drift",
+    "magnitude": "none",
+    "injected_at": null
+  },
+  "start_point": "2013-06-03",
+  "kind": "evaluation",
+  "detection_delay_rule": "first ALERT whose two bad days both come after the drift started",
+  "random_seed": 42,
+  "policies": [
+    "none",
+    "scheduled",
+    "triggered"
+  ],
+  "run_id": "eval_2013-06-03_no_drift",
+  "created_at": "2026-12-16T04:19:52"
+}

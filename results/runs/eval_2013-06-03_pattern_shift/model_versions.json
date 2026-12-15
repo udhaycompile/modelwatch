@@ -1,0 +1,113 @@
+[
+  {
+    "policy": "none",
+    "version": "v1",
+    "model": "RandomForestRegressor",
+    "features": [
+      "lag_1",
+      "lag_96",
+      "lag_672",
+      "hour",
+      "weekday"
+    ],
+    "settings": {
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "random_state": 42
+    },
+    "trained_from": "2011-01-01 00:15:00",
+    "training_cutoff": "2011-02-26 00:15:00",
+    "training_rows": 4704,
+    "fit_seconds": 0.2
+  },
+  {
+    "policy": "scheduled",
+    "version": "v1",
+    "model": "RandomForestRegressor",
+    "features": [
+      "lag_1",
+      "lag_96",
+      "lag_672",
+      "hour",
+      "weekday"
+    ],
+    "settings": {
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "random_state": 42
+    },
+    "trained_from": "2011-01-01 00:15:00",
+    "training_cutoff": "2011-02-26 00:15:00",
+    "training_rows": 4704,
+    "fit_seconds": 0.2
+  },
+  {
+    "policy": "scheduled",
+    "version": 2,
+    "trained_from": "2011-01-08 00:15:00",
+    "training_cutoff": "2013-05-27 00:00:00",
+    "training_rows": 83519,
+    "promoted_at": "2013-06-10 00:00:00",
+    "reason": "scheduled",
+    "validation_mae": 3.1592300215011155,
+    "validation_rmse": 4.48410377766749,
+    "fit_seconds": 2.8
+  },
+  {
+    "policy": "scheduled",
+    "version": 3,
+    "trained_from": "2011-01-08 00:15:00",
+    "training_cutoff": "2013-06-10 00:00:00",
+    "training_rows": 84863,
+    "promoted_at": "2013-06-24 00:00:00",
+    "reason": "scheduled",
+    "validation_mae": 3.848090149307475,
+    "validation_rmse": 5.392579754229935,
+    "fit_seconds": 2.9
+  },
+  {
+    "policy": "triggered",
+    "version": "v1",
+    "model": "RandomForestRegressor",
+    "features": [
+      "lag_1",
+      "lag_96",
+      "lag_672",
+      "hour",
+      "weekday"
+    ],
+    "settings": {
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "random_state": 42
+    },
+    "trained_from": "2011-01-01 00:15:00",
+    "training_cutoff": "2011-02-26 00:15:00",
+    "training_rows": 4704,
+    "fit_seconds": 0.2
+  },
+  {
+    "policy": "triggered",
+    "version": 2,
+    "trained_from": "2011-01-08 00:15:00",
+    "training_cutoff": "2013-06-01 00:00:00",
+    "training_rows": 83999,
+    "promoted_at": "2013-06-15 00:00:00",
+    "reason": "alert",
+    "validation_mae": 3.3849186478189806,
+    "validation_rmse": 4.862318864939825,
+    "fit_seconds": 2.7
+  },
+  {
+    "policy": "triggered",
+    "version": 3,
+    "trained_from": "2011-01-08 00:15:00",
+    "training_cutoff": "2013-06-16 00:00:00",
+    "training_rows": 85439,
+    "promoted_at": "2013-06-30 00:00:00",
+    "reason": "alert",
+    "validation_mae": 4.178458246326174,
+    "validation_rmse": 5.739491239706914,
+    "fit_seconds": 2.9
+  }
+]

@@ -546,6 +546,8 @@ def style3d(fig, height=540):
 
 
 def drift_line(fig, when, text="drift starts"):
+    if pd.isna(when):
+        return
     x = when.to_pydatetime()
     fig.add_shape(type="line", x0=x, x1=x, y0=0, y1=1, xref="x", yref="paper",
                   line=dict(color=MUTE, width=1, dash="dot"))
@@ -638,7 +640,8 @@ except Exception as err:  # a missing or broken file is shown, never hidden
     st.stop()
 
 threshold = cfg["alert_threshold_mae"]
-inject_at = pd.Timestamp(cfg["scenario"]["injected_at"])
+_ia = cfg["scenario"].get("injected_at")
+inject_at = pd.Timestamp(_ia) if _ia else pd.NaT      # control runs have no fake drift
 drift_name = cfg["scenario"]["type"].replace("_", " ").capitalize()
 best = summary.sort_values("MAE").iloc[0]
 none_mae = float(summary.loc[summary["policy"] == "none", "MAE"].iloc[0])
@@ -684,7 +687,8 @@ if page == "Overview":
 
     cols = st.columns(4)
     items = [kpi("Meter", cfg["series"], "15-minute power readings"),
-             kpi("Fake drift", drift_name, f'{cfg["scenario"]["magnitude"]} from {inject_at:%d %b %Y}'),
+             kpi("Fake drift", drift_name, (f'{cfg["scenario"]["magnitude"]} from {inject_at:%d %b %Y}'
+                                   if pd.notna(inject_at) else "none added (control run)")),
              kpi("Alert limit", f"{threshold:.2f} kW", "95th percentile, frozen"),
              kpi("Lowest error", NICE[best["policy"]], f'{best["MAE"]:.2f} kW average, this run only',
                  COL[best["policy"]])]
@@ -807,7 +811,7 @@ elif page == "Forecast":
         fig.add_trace(go.Scatter(x=view.index, y=err, name="Error", fill="tozeroy",
                                  line=dict(color=COL[policy], width=1), fillcolor=rgba(COL[policy], 0.25)),
                       row=2, col=1)
-        if lo < inject_at < lo + pd.Timedelta(days=n):
+        if pd.notna(inject_at) and lo < inject_at < lo + pd.Timedelta(days=n):
             drift_line(fig, inject_at)
         fig.update_yaxes(title_text="Power (kW)", row=1, col=1)
         fig.update_yaxes(title_text="Error (kW)", row=2, col=1)
@@ -868,7 +872,7 @@ elif page == "3D view":
     n_days = int(daily["day"].max())
     zmax = float(daily["mae"].max()) * 1.1
     first_end = daily[daily["policy"] == "none"]["day_end"].iloc[0]
-    x_drift = (inject_at - first_end).total_seconds() / 86400 + 1
+    x_drift = (inject_at - first_end).total_seconds() / 86400 + 1 if pd.notna(inject_at) else None
     with card("ribbons"):
         label("Daily error ribbons: one ribbon per strategy")
         fig = go.Figure()
@@ -890,9 +894,10 @@ elif page == "3D view":
         fig.add_trace(go.Mesh3d(x=[1, n_days, n_days, 1], y=[-0.5, -0.5, 2.5, 2.5], z=[threshold] * 4,
                                 i=[0, 0], j=[1, 2], k=[2, 3], color=BAD, opacity=0.13,
                                 hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Mesh3d(x=[x_drift] * 4, y=[-0.5, 2.5, 2.5, -0.5], z=[0, 0, zmax, zmax],
-                                i=[0, 0], j=[1, 2], k=[2, 3], color="#94A3B8", opacity=0.10,
-                                hoverinfo="skip", showlegend=False))
+        if x_drift is not None:
+            fig.add_trace(go.Mesh3d(x=[x_drift] * 4, y=[-0.5, 2.5, 2.5, -0.5], z=[0, 0, zmax, zmax],
+                                    i=[0, 0], j=[1, 2], k=[2, 3], color="#94A3B8", opacity=0.10,
+                                    hoverinfo="skip", showlegend=False))
         style3d(fig)
         fig.update_scenes(
             xaxis_title="Day", zaxis_title="Daily error (kW)",

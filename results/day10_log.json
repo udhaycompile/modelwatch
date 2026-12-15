@@ -1,0 +1,46 @@
+{
+  "finished_at": "2026-12-16T04:19:54",
+  "runs": [
+    "eval_2011-06-06_level_shift",
+    "eval_2011-06-06_variability_shift",
+    "eval_2011-06-06_pattern_shift",
+    "eval_2011-06-06_no_drift",
+    "eval_2012-06-04_level_shift",
+    "eval_2012-06-04_variability_shift",
+    "eval_2012-06-04_pattern_shift",
+    "eval_2012-06-04_no_drift",
+    "eval_2013-06-03_level_shift",
+    "eval_2013-06-03_variability_shift",
+    "eval_2013-06-03_pattern_shift",
+    "eval_2013-06-03_no_drift"
+  ],
+  "days_per_run": 28,
+  "policies": [
+    "none",
+    "scheduled",
+    "triggered"
+  ],
+  "alert_threshold_mae": 4.291,
+  "lowest_error_count": {
+    "none": 0,
+    "scheduled": 4,
+    "triggered": 8
+  },
+  "plan_used": {
+    "evaluation_length_weeks": 4,
+    "injection_after_days": 10,
+    "start_points": [
+      "2011-06-06",
+      "2012-06-04",
+      "2013-06-03"
+    ],
+    "scenarios": {
+      "level_shift": "+20% after the injection point",
+      "variability_shift": "+30% deviation from the past-96-step average",
+      "pattern_shift": "daily pattern moves 4 steps (1 hour) later"
+    },
+    "random_seed": "not needed (no randomness)",
+    "note": "Chosen and recorded before running any comparison.",
+    "revision_note": "Day 8: injection moved from day 7 to day 10 so it does not line up with the 7-day schedule. Done before any evaluation run."
+  }
+}

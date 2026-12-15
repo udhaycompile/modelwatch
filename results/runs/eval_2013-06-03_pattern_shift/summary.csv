@@ -1,0 +1,4 @@
+policy,MAE,RMSE,attempts,promoted,rejected,accept_rate,attempts_before_drift,alerts_before_drift,detection_delay_days
+none,4.79,7.01,0,0,0,,0,0,2.0
+scheduled,3.94,5.51,3,2,1,0.67,1,0,4.0
+triggered,3.99,5.56,2,2,0,1.0,0,0,2.0

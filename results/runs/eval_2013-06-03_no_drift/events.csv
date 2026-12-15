@@ -1,0 +1,7 @@
+policy,time,event,model_version_after,training_cutoff,training_rows,validation_start,cand_mae,cand_rmse,inc_mae,inc_rmse,fit_seconds
+scheduled,2013-06-10,promoted_scheduled,2.0,2013-05-27,83519.0,2013-05-27,3.159,4.484,3.356,4.727,2.7
+scheduled,2013-06-17,rejected_scheduled,2.0,2013-06-03,84191.0,2013-06-03,3.139,4.475,3.143,4.462,2.9
+scheduled,2013-06-24,promoted_scheduled,3.0,2013-06-10,84863.0,2013-06-10,3.24,4.378,3.246,4.385,2.8
+triggered,2013-06-26,promoted_alert,2.0,2013-06-12,85055.0,2013-06-12,3.331,4.449,3.924,5.171,2.7
+triggered,2013-06-30,suppressed_by_cooldown,,,,,,,,,
+triggered,2013-07-01,suppressed_by_cooldown,,,,,,,,,

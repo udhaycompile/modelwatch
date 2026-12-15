@@ -1,0 +1,14 @@
+policy,time,event,model_version_after,training_cutoff,training_rows,validation_start,cand_mae,cand_rmse,inc_mae,inc_rmse,fit_seconds
+scheduled,2012-06-11,promoted_scheduled,2.0,2012-05-28,48575.0,2012-05-28,4.62,6.037,5.84,7.588,1.5
+scheduled,2012-06-18,rejected_scheduled,2.0,2012-06-04,49247.0,2012-06-04,4.438,5.833,4.438,5.823,1.5
+scheduled,2012-06-25,rejected_scheduled,2.0,2012-06-11,49919.0,2012-06-11,4.236,5.54,4.234,5.524,1.5
+triggered,2012-06-06,promoted_alert,2.0,2012-05-23,48095.0,2012-05-23,4.559,6.024,5.748,7.571,1.5
+triggered,2012-06-09,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-10,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-11,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-18,rejected_alert,2.0,2012-06-04,49247.0,2012-06-04,4.438,5.833,4.447,5.829,1.6
+triggered,2012-06-23,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-24,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-25,rejected_alert,2.0,2012-06-11,49919.0,2012-06-11,4.236,5.54,4.23,5.502,1.6
+triggered,2012-06-27,suppressed_by_cooldown,,,,,,,,,
+triggered,2012-06-28,suppressed_by_cooldown,,,,,,,,,
