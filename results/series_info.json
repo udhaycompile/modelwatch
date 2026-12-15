@@ -1,0 +1,18 @@
+{
+  "dataset": "UCI ElectricityLoadDiagrams20112014",
+  "client": "MT_250",
+  "start": "2011-01-01 00:15:00",
+  "end": "2015-01-01 00:00:00",
+  "profile": {
+    "starts": "2011-01-01",
+    "rows": 140256,
+    "missing": 0,
+    "zero_%": 0.0,
+    "longest_flat": 6,
+    "average": 93.1,
+    "spread": 27.1,
+    "biggest_jump": 76.1
+  },
+  "dst_rule": "March 1-2 AM forward-filled; October 1-2 AM kept and flagged",
+  "reason": "No zeros, smallest sudden jump (76), short flat runs, smooth regular pattern with no permanent level change."
+}
