@@ -1,0 +1,2 @@
+window_start,window_end,known_at,mae,rmse,threshold,too_high,alert,running_mae,running_rmse
+2011-03-20 00:15:00,2011-03-21,2011-03-21 00:15:00,5.3607994796288265,7.388790490095351,4.291384672034072,True,True,4.383,6.315

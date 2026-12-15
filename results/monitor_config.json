@@ -1,0 +1,12 @@
+{
+  "window_size": 96,
+  "percentile": 95,
+  "windows_in_a_row": 2,
+  "threshold_mae": 4.291,
+  "calibrated_on": [
+    "2011-02-26 00:15:00",
+    "2011-03-12 00:15:00"
+  ],
+  "calibration_windows": 14,
+  "frozen": true
+}
