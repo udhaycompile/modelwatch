@@ -1,0 +1,20 @@
+{
+  "model": "RandomForestRegressor",
+  "version": "v1",
+  "features": [
+    "lag_1",
+    "lag_96",
+    "lag_672",
+    "hour",
+    "weekday"
+  ],
+  "settings": {
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "trained_from": "2011-01-01 00:15:00",
+  "training_cutoff": "2011-02-26 00:15:00",
+  "training_rows": 4704,
+  "fit_seconds": 0.2
+}

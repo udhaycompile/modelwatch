@@ -1,0 +1,4 @@
+,calibration_MAE,calibration_RMSE,validation_MAE,validation_RMSE
+ml_forecast,3.64,5.22,4.25,6.01
+naive_yesterday,6.08,8.46,6.42,9.48
+naive_15min,5.02,7.75,5.81,8.67
