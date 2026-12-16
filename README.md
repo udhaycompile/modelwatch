@@ -53,6 +53,12 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+The dashboard has a private showcase login. First time only, create your login (it is saved in `.streamlit/secrets.toml`, which is never committed):
+
+```
+python src/setup_official_login.py
+```
+
 Put the unzipped dataset file at `data/raw/LD2011_2014.txt` (download from the UCI page above). Then run the steps in order:
 
 ```
@@ -72,10 +78,11 @@ Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 ## Checks
 
 - `python src/day8.py`: promotion rule, cooldown, expanding window, rerun test.
-- `python src/day12.py`: bad-file tests, dashboard on every run, timings, raw-file fingerprint (26 of 26 checks passed on the last run).
+- `python src/day12.py`: bad-file tests, dashboard on every run, timings, raw-file fingerprint (30 of 30 checks passed on the last run).
+- `python src/day14.py`: final validation of all 13 acceptance criteria, plus a live start of the dashboard.
 - `python src/day13.py`: rebuilds runs from their saved settings and compares, reviews the code structure and dependencies.
 
-Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.6s (limit 60s); dashboard first load (after results exist): 0.3s (limit 10s).
+Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.7s (limit 60s); dashboard first load (after results exist): 0.3s (limit 10s).
 
 ## Folders
 
@@ -93,6 +100,8 @@ Timings on the development laptop: load and profile MT_250 from the raw file: 0.
 - The drift is fake (added by us), so real drift may behave differently.
 - A new model is checked on the 14 days before the retrain, so it cannot learn from those last 14 days.
 - Absolute errors are not comparable across start points: later starts have more history to learn from. Compare strategies within the same start point.
+
+Full register: `docs/KNOWN_LIMITATIONS.md`. Acceptance results (AC-01 to AC-13): `docs/FINAL_VALIDATION.md`.
 
 ## Reproducibility and cost
 

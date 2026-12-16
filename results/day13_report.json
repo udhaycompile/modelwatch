@@ -1,7 +1,7 @@
 {
-  "finished_at": "2026-12-16T10:00:14",
-  "passed": 13,
-  "total": 13,
+  "finished_at": "2026-12-16T15:55:54",
+  "passed": 15,
+  "total": 15,
   "tests": [
     {
       "id": "REPRO-1",
@@ -62,6 +62,18 @@
       "test": "dashboard usage statistics are switched off (stays fully local)",
       "passed": true,
       "detail": ""
+    },
+    {
+      "id": "SEC-1",
+      "test": "private login file is kept out of Git",
+      "passed": true,
+      "detail": "listed in .gitignore, not tracked"
+    },
+    {
+      "id": "SEC-2",
+      "test": "private login file can only be read by you",
+      "passed": true,
+      "detail": "permissions 0o600"
     },
     {
       "id": "DOC-1",

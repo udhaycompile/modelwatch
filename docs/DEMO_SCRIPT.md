@@ -3,7 +3,7 @@
 
 **Before you start (2 minutes):**
 1. Close other apps. Open Terminal in the project folder, then `source .venv/bin/activate`.
-2. `streamlit run src/dashboard.py --server.address localhost`, then hard-refresh the page (`Cmd + Shift + R`).
+2. `streamlit run src/dashboard.py --server.address localhost`, hard-refresh the page (`Cmd + Shift + R`), then sign in with your showcase login (created with `python src/setup_official_login.py`).
 3. Click once on the page (this lets the sound play). Pick the run `eval_2011-06-06_level_shift` and the strategy "Only on alert".
 4. Have `results/final_report.md` open in another tab as a backup.
 
@@ -50,7 +50,7 @@
 7. **Is the drift real?** No, it is added by us on a copy of the data, so we know the exact day. The raw file is never changed; its fingerprint is saved.
 8. **Which strategy is best?** Retraining clearly beats never retraining (the average error was 20% to 50% lower in the drift runs). Between 'only on alert' and 'every 7 days': 4 runs went to the alert version, 2 to the 7-day version and 6 were too close to call; the tries per run were 3.2 vs 3.0.
 9. **What would you do next?** Test more meters, update the alert limit over time, try real drift instead of fake, and try a shorter validation window so new models can learn from the latest days.
-10. **What did it cost, and is it fast?** Nothing: free open-source tools on a laptop. Timings: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.6s (limit 60s); dashboard first load (after results exist): 0.3s (limit 10s).
+10. **What did it cost, and is it fast?** Nothing: free open-source tools on a laptop. Timings: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.7s (limit 60s); dashboard first load (after results exist): 0.3s (limit 10s).
 
 ## Slide outline (if you present with slides)
 1. The problem: models get old

@@ -1,21 +1,27 @@
 {
-  "finished_at": "2026-12-16T09:50:36",
-  "passed": 26,
-  "total": 26,
+  "finished_at": "2026-12-16T15:55:37",
+  "passed": 30,
+  "total": 30,
   "raw_sha256": "d51565f2cb5a6b768d06ba1bbd3c084c6e2f3aab07f00c6f2dcb80e90175124b",
   "quick_mode": false,
   "tests": [
     {
+      "id": "NFR-06",
+      "test": "raw file matches the fingerprint saved earlier",
+      "passed": true,
+      "detail": "same as the saved record"
+    },
+    {
       "id": "NEG-01",
       "test": "file does not exist",
       "passed": true,
-      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/nope.csv. Run the "
+      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/nope.csv. Run the "
     },
     {
       "id": "NEG-02",
       "test": "empty file",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/empty.csv is empty"
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/empty.csv is empty"
     },
     {
       "id": "NEG-03",
@@ -27,7 +33,7 @@
       "id": "NEG-04",
       "test": "required column missing",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/col.csv has no column 'power_kw' ("
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/col.csv has no column 'power_kw' ("
     },
     {
       "id": "NEG-05",
@@ -96,6 +102,24 @@
       "detail": "1 error message shown"
     },
     {
+      "id": "NEG-16",
+      "test": "password check: right ID + password only (6 cases)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "NEG-17",
+      "test": "a visitor who is not signed in sees only the login form, not the dashboard",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "NEG-18",
+      "test": "wrong password and wrong ID are rejected, the right ones open the dashboard",
+      "passed": true,
+      "detail": "{'unit': True, 'anon_blocked': True, 'wrong_password_rejected': True, 'wrong_id_rejected': True, 'ri"
+    },
+    {
       "id": "INT-01",
       "test": "all result files from Days 2 to 11 exist",
       "passed": true,
@@ -127,7 +151,7 @@
     },
     {
       "id": "TIME",
-      "test": "load and profile MT_250 from the raw file: median 0.2s, max 0.3s, limit 180s",
+      "test": "load and profile MT_250 from the raw file: median 0.2s, max 0.2s, limit 180s",
       "passed": true,
       "detail": ""
     },
@@ -139,13 +163,13 @@
     },
     {
       "id": "TIME",
-      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.6s, max 2.7s, limit 60s",
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.7s, max 2.7s, limit 60s",
       "passed": true,
       "detail": ""
     },
     {
       "id": "TIME",
-      "test": "dashboard first load: median 0.3s, max 0.3s, limit 10s",
+      "test": "dashboard first load: median 0.3s, max 0.4s, limit 10s",
       "passed": true,
       "detail": ""
     },
@@ -165,11 +189,11 @@
   "timings": [
     {
       "test": "load and profile MT_250 from the raw file",
-      "run1": 0.26,
-      "run2": 0.25,
+      "run1": 0.25,
+      "run2": 0.24,
       "run3": 0.25,
       "median_s": 0.25,
-      "max_s": 0.26,
+      "max_s": 0.25,
       "limit_s": 180,
       "passed": true
     },
@@ -185,21 +209,21 @@
     },
     {
       "test": "one model fit, biggest retrain in the experiments (85,439 rows)",
-      "run1": 2.67,
-      "run2": 2.56,
-      "run3": 2.62,
-      "median_s": 2.62,
+      "run1": 2.63,
+      "run2": 2.67,
+      "run3": 2.66,
+      "median_s": 2.66,
       "max_s": 2.67,
       "limit_s": 60,
       "passed": true
     },
     {
       "test": "dashboard first load (after results exist)",
-      "run1": 0.33,
+      "run1": 0.37,
       "run2": 0.31,
       "run3": 0.31,
       "median_s": 0.31,
-      "max_s": 0.33,
+      "max_s": 0.37,
       "limit_s": 10,
       "passed": true
     }

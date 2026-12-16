@@ -12,5 +12,5 @@
 
 All libraries are free and open source. Nothing here needs an account, an API key or a paid service.
 
-External web addresses written in the code: fonts.googleapis.com
+External web addresses written in the code: fonts.googleapis.com, localhost
 Used by the dashboard while it runs: fonts.googleapis.com (a free font; if it cannot be reached the dashboard uses a system font).

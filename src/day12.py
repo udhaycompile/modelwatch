@@ -178,9 +178,16 @@ from streamlit.testing.v1 import AppTest
 dash, runs = sys.argv[1], json.loads(sys.argv[2])
 PAGES = ["Overview", "Forecast", "Monitoring", "3D view", "Retraining", "Results", "Settings"]
 out = {"failures": [], "errors_shown": 0, "n": 0}
-at = AppTest.from_file(dash, default_timeout=180).run()
+at = AppTest.from_file(dash, default_timeout=180)
+at.session_state["official_authenticated"] = True      # the test visitor is signed in (the login itself is tested separately)
+at = at.run()
 if at.exception:
     out["failures"].append(["first load", str(at.exception[0].value)[:200]])
+if not at.selectbox:
+    out["failures"].append(["first load", "no run selector on the page. exceptions: %s | errors: %s" % (
+        [str(e.value)[:160] for e in at.exception], [str(e.value)[:160] for e in at.error])])
+    print("@@" + json.dumps(out))
+    sys.exit(0)
 for r in runs:
     if r is not None:
         at.selectbox[0].select(r).run()
@@ -215,6 +222,64 @@ shutil.copytree(RESULTS / "runs" / run_names[0], p4 / "results" / "runs" / "aa_b
 out = dash_sweep(p4, [None])
 record("NEG-15", "dashboard shows a damaged run as an error message (no crash)",
        not out["failures"] and out["errors_shown"] >= 1, f"{out['errors_shown']} error message shown")
+
+# ---- the login: visitors who are not signed in must not see the dashboard
+LOGIN_TEST = r"""
+import json, sys
+from streamlit.testing.v1 import AppTest
+dash = sys.argv[1]
+sys.path.insert(0, sys.argv[2])
+from official_auth import check_login, password_hash
+salt = "00112233445566778899aabbccddeeff"
+cfg = {"username": "demo_user", "salt": salt, "password_hash": password_hash("correct-horse-battery", salt)}
+out = {}
+out["unit"] = (check_login("demo_user", "correct-horse-battery", cfg) is True
+               and check_login("demo_user", "wrong-password-1", cfg) is False
+               and check_login("someone_else", "correct-horse-battery", cfg) is False
+               and check_login("", "", cfg) is False
+               and check_login("demo_user", "correct-horse-battery", {}) is False
+               and check_login("demo_user", "correct-horse-battery", {"username": "demo_user", "salt": "zz", "password_hash": "x"}) is False)
+def fresh():
+    at = AppTest.from_file(dash, default_timeout=180)
+    at.secrets["official_login"] = cfg           # test-only login; your real secrets file is not used
+    return at.run()
+def signed_in(at):
+    return bool(at.session_state["official_authenticated"]) if "official_authenticated" in at.session_state else False
+def submit(at, uid, pw):
+    ti = list(at.text_input)
+    pw_i = next(i for i, t in enumerate(ti) if t.proto.type == 1)
+    id_i = next(i for i in range(len(ti)) if i != pw_i)
+    ti[id_i].input(uid)
+    ti[pw_i].input(pw)
+    at.button[0].click().run()
+    return at
+try:
+    at = fresh()
+    out["anon_blocked"] = (not at.exception) and len(at.selectbox) == 0 and len(at.text_input) >= 2 and not signed_in(at)
+    at = submit(fresh(), "demo_user", "wrong-password-1")
+    out["wrong_password_rejected"] = (not signed_in(at)) and len(at.selectbox) == 0 and len(at.error) >= 1
+    at = submit(fresh(), "someone_else", "correct-horse-battery")
+    out["wrong_id_rejected"] = (not signed_in(at)) and len(at.selectbox) == 0
+    at = submit(fresh(), "demo_user", "correct-horse-battery")
+    out["right_login_opens"] = signed_in(at) and len(at.selectbox) >= 1 and not at.exception
+except Exception as err:
+    out["error"] = type(err).__name__ + ": " + str(err)[:200]
+print("@@" + json.dumps(out))
+"""
+print("\n--- The login must keep strangers out ---")
+if "official_authenticated" not in (SRC / "dashboard.py").read_text():
+    record("NEG-16", "login screen blocks strangers", True, "this dashboard has no login screen (not applicable)")
+else:
+    r = run_py(["-c", LOGIN_TEST, str(SRC / "dashboard.py"), str(SRC)], Path.cwd())
+    line = [x for x in r.stdout.splitlines() if x.startswith("@@")]
+    res = json.loads(line[0][2:]) if line else {"error": (r.stderr or r.stdout)[-200:]}
+    err = res.get("error", "")
+    record("NEG-16", "password check: right ID + password only (6 cases)", res.get("unit", False), err[:100])
+    record("NEG-17", "a visitor who is not signed in sees only the login form, not the dashboard",
+           res.get("anon_blocked", False), err[:100])
+    record("NEG-18", "wrong password and wrong ID are rejected, the right ones open the dashboard",
+           res.get("wrong_password_rejected", False) and res.get("wrong_id_rejected", False)
+           and res.get("right_login_opens", False), err[:100] or str(res)[:100])
 
 # ====================================================================== 2. integration (AC-09, AC-08, NFR-04)
 print("\n--- Integration: every piece fits together ---")
@@ -258,7 +323,7 @@ t0 = time.time()
 out = dash_sweep(Path.cwd(), sweep_runs)
 record("INT-04", f"dashboard opens all 7 pages for {len(sweep_runs)} runs without errors (AC-09)",
        not out["failures"] and out["n"] == 7 * len(sweep_runs),
-       (f"{out['n']} page views in {time.time() - t0:.0f}s" if not out["failures"] else str(out["failures"][:2])[:110]))
+       (f"{out['n']} page views in {time.time() - t0:.0f}s" if not out["failures"] else str(out["failures"][:2])[:400]))
 
 before_f = sha256(RESULTS / "final_findings.json")
 r = run_py([str(SRC / "day11.py")], Path.cwd())
@@ -306,7 +371,9 @@ TIMER = r'''
 import sys, time
 from streamlit.testing.v1 import AppTest
 t0 = time.time()
-at = AppTest.from_file(sys.argv[1], default_timeout=120).run()
+at = AppTest.from_file(sys.argv[1], default_timeout=120)
+at.session_state["official_authenticated"] = True
+at = at.run()
 print("@@%.2f %d" % (time.time() - t0, len(at.exception)))
 '''
 

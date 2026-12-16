@@ -2,6 +2,7 @@
 
 Run from the project folder:  streamlit run src/dashboard.py
 """
+import base64
 import json
 from pathlib import Path
 
@@ -10,16 +11,18 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 from plotly.subplots import make_subplots
+from official_auth import check_login
 
 from drift import psi
 
 RUNS = Path("results/runs")
+SOUND_FILE = Path("assets/bolt_sound.wav")
 POLICIES = ["none", "scheduled", "triggered"]
 NICE = {"none": "Never retrain", "scheduled": "Every 7 days", "triggered": "Only on alert"}
 COL = {"none": "#94A3B8", "scheduled": "#60A5FA", "triggered": "#FBBF24"}
 OK, BAD, MUTE, TEXT, SOFT = "#34D399", "#F87171", "#8A97B1", "#E6EBF5", "#A9B4CC"
 WEEK = 672
-PAGES = ["Overview", "Forecast", "Monitoring", "3D view", "Retraining", "Results", "Settings"]
+PAGES = ["Overview", "Results", "Forecast", "Monitoring", "3D view", "Retraining", "Settings"]
 
 st.set_page_config(page_title="ModelWatch", layout="wide", initial_sidebar_state="expanded")
 
@@ -38,7 +41,7 @@ html, body {
 }
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], header[data-testid="stHeader"] { background: transparent !important; }
 header[data-testid="stHeader"] { background: transparent; }
-[data-testid="stToolbar"], [data-testid="stDecoration"], footer { display: none !important; }
+[data-testid="stDecoration"], footer { display: none !important; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1380px; }
 section[data-testid="stSidebar"] { background: rgba(255,255,255,.03); border-right: 1px solid rgba(255,255,255,.08); }
 section[data-testid="stSidebar"] > div { background: transparent; }
@@ -141,12 +144,88 @@ div[class*="st-key-card"].mw-danger { border-color: rgba(248,113,113,.7); animat
 st.markdown(CSS, unsafe_allow_html=True)
 
 
+# ------------------------------------------------------------------ officials sign-in
+def officials_login():
+    """Show the private sign-in screen and stop before reading dashboard data."""
+    st.markdown("""
+    <style>
+    section[data-testid="stSidebar"] { display:none; }
+    .block-container { max-width: 1120px; padding-top: 5vh; }
+    .mw-login-shell { min-height: 72vh; display:flex; align-items:center; }
+    .mw-login-kicker { color:#7DD3FC; font-size:12px; font-weight:700; letter-spacing:.18em; }
+    .mw-login-title { color:#F1F5FF; font-size:clamp(38px,5vw,62px); line-height:1.02;
+      font-weight:700; letter-spacing:-.045em; margin:16px 0 14px; }
+    .mw-login-copy { color:#A9B4CC; font-size:16px; line-height:1.7; max-width:480px; }
+    .mw-login-visual { padding:34px; border:1px solid rgba(125,211,252,.22); border-radius:24px;
+      background:linear-gradient(145deg,rgba(16,32,58,.9),rgba(9,15,29,.82));
+      box-shadow:0 24px 90px rgba(0,0,0,.42),0 0 46px rgba(56,189,248,.12); }
+    .mw-login-mark { font-size:40px; filter:drop-shadow(0 0 16px rgba(56,189,248,.75)); }
+    .mw-login-divider { height:1px; margin:24px 0; background:linear-gradient(90deg,rgba(125,211,252,.55),transparent); }
+    .mw-login-small { color:#8291AE; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+    div[data-testid="stForm"] { background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.1);
+      border-radius:20px; padding:24px; box-shadow:0 18px 50px rgba(0,0,0,.3); }
+    div[data-testid="stForm"] button[kind="primary"] { width:100%; min-height:48px; border-radius:12px;
+      background:linear-gradient(100deg,#38BDF8,#6366F1); border:0; color:white; font-weight:700;
+      box-shadow:0 6px 24px rgba(56,189,248,.28); }
+    div[data-testid="stForm"] button[kind="primary"]:hover { box-shadow:0 8px 32px rgba(99,102,241,.5); transform:translateY(-1px); }
+    @media (max-width: 760px) { .mw-login-shell { min-height:auto; } }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # If no private setup exists yet, explain how to create it without exposing a password.
+    try:
+        login_config = st.secrets.get("official_login", {})
+    except Exception:
+        login_config = {}
+    if not login_config:
+        st.error("Officials access is not set up yet. In Terminal, run: python src/setup_official_login.py")
+        st.stop()
+
+    left, right = st.columns([1.05, .95], gap="large", vertical_alignment="center")
+    with left:
+        st.markdown("""
+        <div class="mw-login-shell"><div>
+          <div class="mw-login-kicker">MODELWATCH · OFFICIAL ACCESS</div>
+          <div class="mw-login-title">Power insight.<br>Protected access.</div>
+          <div class="mw-login-copy">A private workspace for approved officials to review forecasts,
+          monitor model health, and inspect retraining results.</div>
+          <div style="height:26px"></div>
+          <div class="mw-login-small">◈ &nbsp; Encrypted password check &nbsp; · &nbsp; Access controlled</div>
+        </div></div>
+        """, unsafe_allow_html=True)
+    with right:
+        st.markdown("""
+        <div class="mw-login-visual"><div class="mw-login-mark">⚡</div>
+          <div class="mw-login-kicker" style="margin-top:14px">OFFICIALS PORTAL</div>
+          <div style="font-size:24px;font-weight:650;color:#F1F5FF;margin-top:8px">Sign in to ModelWatch</div>
+          <div class="mw-login-copy" style="font-size:14px;margin-top:8px">Use the ID and password given to you by the project owner.</div>
+          <div class="mw-login-divider"></div>
+          <div class="mw-login-small">Restricted workspace · Authorized users only</div>
+        </div>
+        """, unsafe_allow_html=True)
+        with st.form("official_login_form", clear_on_submit=False):
+            login_id = st.text_input("OFFICIAL ID", placeholder="Enter your ID")
+            password = st.text_input("PASSWORD", type="password", placeholder="Enter your password")
+            submitted = st.form_submit_button("Sign in securely", type="primary", use_container_width=True)
+        if submitted:
+            if check_login(login_id, password, login_config):
+                st.session_state["official_authenticated"] = True
+                st.rerun()
+            st.error("That ID or password did not match. Please try again.")
+    st.stop()
+
+
+if not st.session_state.get("official_authenticated", False):
+    officials_login()
+
+
 
 FX_JS = """
 <script>
 (function () {
   const P = window.parent, D = P.document;
   const opts = __OPTS__;
+  const SOUND_URL = __SOUND_URL__;
   if (P.__mw) { P.__mw.opts = opts; return; }
   const reduce = P.matchMedia && P.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -385,32 +464,18 @@ FX_JS = """
     if (!raf) fg.clearRect(0, 0, W, H);
   }
 
-  /* ---------------- sound: electric snap and crackle, distant thunder ---------------- */
-  let ac = null;
-  function ctxAudio() { ac = ac || new (P.AudioContext || P.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
-  function burst(a, dest, when, dur, type, freq, q, gain) {
-    const len = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const s = a.createBufferSource(); s.buffer = buf;
-    const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
-    const g = a.createGain(); g.gain.value = gain; s.connect(f); f.connect(g); g.connect(dest); s.start(when);
-  }
+  /* ---------------- sound: user's bolt audio ---------------- */
+  let boltAudio = null;
   function zap() {
-    if (!P.__mw.opts.sound) return;
+    if (!P.__mw.opts.sound || !SOUND_URL) return;
     try {
-      const a = ctxAudio(), t = a.currentTime, master = a.createGain();
-      master.gain.value = 0.5; master.connect(a.destination);
-      burst(a, master, t, 0.012, 'highpass', 2500, 0.6, 0.9);                       // sharp snap
-      const n = 7 + Math.floor(Math.random() * 6);                                   // crackle
-      for (let i = 0; i < n; i++) {
-        const dt = 0.015 + Math.random() * 0.2;
-        burst(a, master, t + dt, 0.002 + Math.random() * 0.004, 'bandpass', 2500 + Math.random() * 4500, 0.4 + Math.random() * 0.6,
-              (0.3 + Math.random() * 0.4) * (1 - dt / 0.26));
-      }
-      const o = a.createOscillator(), og = a.createGain(), bp = a.createBiquadFilter();    // short electric buzz
-      o.type = 'sawtooth'; o.frequency.value = 100 + Math.random() * 20; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1.2;
-      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.07, t + 0.01); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-      o.connect(bp); bp.connect(og); og.connect(master); o.start(t); o.stop(t + 0.18);
+      boltAudio = boltAudio || new P.Audio(SOUND_URL);
+      boltAudio.volume = 0.86;
+      // Let the spoken sound finish instead of restarting it on rapid clicks.
+      if (!boltAudio.paused && !boltAudio.ended) return;
+      boltAudio.currentTime = 0;
+      const playing = boltAudio.play();
+      if (playing && playing.catch) playing.catch(() => {});
     } catch (e) {}
   }
   function thunder(delay) {                              // only after the first click, when audio is allowed
@@ -590,17 +655,6 @@ def load(run):
 
 
 @st.cache_data
-def load_final():
-    """The Day 11 summary files (None until python src/day11.py has been run)."""
-    r = Path("results")
-    try:
-        return (pd.read_csv(r / "final_by_scenario.csv"), pd.read_csv(r / "final_drift_cost.csv"),
-                pd.read_csv(r / "day10_summary.csv"), json.loads((r / "final_findings.json").read_text()))
-    except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError):
-        return None
-
-
-@st.cache_data
 def drift_scores(run):
     """PSI of the last 7 days of real readings against the fixed reference weeks."""
     cfg, pred, daily, *_ = load(run)
@@ -626,6 +680,9 @@ runs = sorted(p.name for p in RUNS.iterdir() if (p / "config.json").exists())
 with st.sidebar:
     st.markdown('<div class="brand">ModelWatch</div><div class="brandsub">Retraining monitor</div>',
                 unsafe_allow_html=True)
+    if st.button("Sign out", use_container_width=True):
+        st.session_state["official_authenticated"] = False
+        st.rerun()
     page = st.radio("Page", PAGES, label_visibility="collapsed")
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
     label("Experiment run")
@@ -635,10 +692,17 @@ with st.sidebar:
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
     label("Effects")
     fx_on = st.toggle("Motion effects", value=True)
-    sound_on = st.toggle("Sound", value=True)
+    sound_on = st.toggle("Storm click", value=True)
     st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
     st.caption("Data: UCI Electricity Load Diagrams 2011-2014, DOI 10.24432/C58C86, CC BY 4.0")
-    _fx_html = FX_JS.replace("__OPTS__", json.dumps({"fx": fx_on, "sound": sound_on}))
+    sound_url = ""
+    if SOUND_FILE.exists():
+        encoded_audio = base64.b64encode(SOUND_FILE.read_bytes()).decode("ascii")
+        sound_url = "data:audio/wav;base64," + encoded_audio
+    elif sound_on:
+        st.caption("To hear the bolt sound, copy bolt_sound.mp3 into the assets folder.")
+    _fx_html = (FX_JS.replace("__OPTS__", json.dumps({"fx": fx_on, "sound": sound_on}))
+                .replace("__SOUND_URL__", json.dumps(sound_url)))
     try:
         st.html(_fx_html, unsafe_allow_javascript=True)      # newer Streamlit: runs in the page itself
     except TypeError:
@@ -799,6 +863,107 @@ if page == "Overview":
             st.markdown("".join(f'<div class="stat"><span>{a}</span><b>{b}</b></div>' for a, b in rows),
                         unsafe_allow_html=True)
             note("Tries before the drift and false alert days show wasted effort from false alarms.")
+
+elif page == "Results":
+    st.markdown('<div class="ptitle">Evaluation results</div><div class="psub">The planned 28-day comparison across '
+                'three simulated changes, three start dates, and no-change controls.</div>', unsafe_allow_html=True)
+    summary_path = Path("results/day10_summary.csv")
+    scenario_path = Path("results/day10_by_scenario.csv")
+    log_path = Path("results/day10_log.json")
+    if not (summary_path.exists() and scenario_path.exists() and log_path.exists()):
+        st.warning("Day 10 evaluation files are missing. Run `python src/day10.py` first.")
+    else:
+        all_results = pd.read_csv(summary_path)
+        by_scenario = pd.read_csv(scenario_path)
+        eval_log = json.loads(log_path.read_text())
+        run_count = all_results["run_id"].nunique()
+        win_counts = eval_log.get("lowest_error_count", {})
+        winner = max(POLICIES, key=lambda p: win_counts.get(p, 0))
+        starts = sorted(all_results["start"].dropna().unique())
+
+        top = st.columns(4)
+        cards = [
+            kpi("Evaluation runs", str(run_count), "12 planned scenario runs"),
+            kpi("Days per run", str(eval_log.get("days_per_run", 28)), "same 4-week window"),
+            kpi("Start dates", str(len(starts)), "separate calendar periods"),
+            kpi("Most wins", NICE[winner], f'{win_counts.get(winner, 0)} of {run_count} runs', COL[winner]),
+        ]
+        for i, (col, html) in enumerate(zip(top, cards)):
+            with col:
+                with card(f"result_kpi_{i}"):
+                    st.markdown(html, unsafe_allow_html=True)
+
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        left, right = st.columns([1.35, 1])
+        scenario_order = ["level_shift", "variability_shift", "pattern_shift", "no_drift"]
+        scenario_names = {"level_shift": "Level shift", "variability_shift": "More variation",
+                          "pattern_shift": "Daily pattern shift", "no_drift": "No change control"}
+        with left:
+            with card("results_mae_chart"):
+                label("Average MAE by scenario")
+                fig = go.Figure()
+                for pol in POLICIES:
+                    q = by_scenario[by_scenario["policy"] == pol].set_index("scenario").reindex(scenario_order)
+                    fig.add_trace(go.Bar(x=[scenario_names[x] for x in scenario_order], y=q["MAE"],
+                                         name=NICE[pol], marker_color=COL[pol],
+                                         hovertemplate="%{x}<br>%{y:.2f} kW<extra>" + NICE[pol] + "</extra>"))
+                fig.update_layout(barmode="group", yaxis_title="Average MAE (kW)")
+                show(style(fig, height=360))
+                note("Lower bars mean smaller average prediction errors. Each scenario average covers all three start dates.")
+        with right:
+            with card("results_wins"):
+                label("Lowest MAE wins")
+                win_rows = [{"Strategy": NICE[p], "Wins": int(win_counts.get(p, 0)),
+                             "Out of": int(run_count)} for p in POLICIES]
+                win_df = pd.DataFrame(win_rows)
+                fig = go.Figure(go.Bar(x=win_df["Wins"], y=win_df["Strategy"], orientation="h",
+                                       marker_color=[COL[p] for p in POLICIES],
+                                       text=win_df["Wins"], textposition="outside",
+                                       hovertemplate="%{y}: %{x} runs<extra></extra>"))
+                fig.update_layout(height=230, margin=dict(l=4, r=32, t=12, b=8),
+                                  paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                                  font=dict(family="Inter, sans-serif", color=SOFT),
+                                  xaxis=dict(range=[0, run_count], title="Runs"), showlegend=False)
+                show(fig)
+                note(f"{NICE[winner]} had the lowest MAE in {win_counts.get(winner, 0)} of {run_count} scenario runs.")
+
+        lower_left, lower_right = st.columns([1.2, 1])
+        with lower_left:
+            with card("results_policy_table"):
+                label("Average results by strategy")
+                agg = all_results.groupby("policy", as_index=False).agg(
+                    MAE=("MAE", "mean"), RMSE=("RMSE", "mean"),
+                    change_vs_never=("MAE_vs_none_pct", "mean"),
+                    retrain_attempts=("attempts", "mean"), kept=("promoted", "mean"),
+                    rejected=("rejected", "mean"), detection_days=("detection_delay_days", "mean"))
+                agg["policy"] = pd.Categorical(agg["policy"], POLICIES)
+                agg = agg.sort_values("policy")
+                agg["policy"] = agg["policy"].astype(str).map(NICE)
+                agg = agg.rename(columns={"policy": "Strategy", "MAE": "MAE (kW)", "RMSE": "RMSE (kW)",
+                                          "change_vs_never": "MAE vs never (%)", "retrain_attempts": "Tries/run",
+                                          "kept": "Kept/run", "rejected": "Rejected/run",
+                                          "detection_days": "Alert delay (days)"})
+                for col in agg.columns[1:]:
+                    agg[col] = pd.to_numeric(agg[col], errors="coerce").round(2)
+                st.dataframe(agg, hide_index=True, width="stretch")
+                note("A negative MAE-vs-never value means lower error than keeping the first model for the full run.")
+        with lower_right:
+            with card("results_controls"):
+                label("No-change control check")
+                control = by_scenario[by_scenario["scenario"] == "no_drift"].set_index("policy")
+                for pol in ["scheduled", "triggered"]:
+                    r = control.loc[pol]
+                    st.markdown(f'<div class="stat"><span>{NICE[pol]}: retrain tries</span>'
+                                f'<b>{r["tries"]:.2f} per run</b></div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="stat"><span>Attempts with no injected change</span>'
+                                f'<b>{r["wasted_tries"]:.2f} per run</b></div>', unsafe_allow_html=True)
+                note("No-change runs contain no injected drift. Retraining attempts there show the cost of acting on normal variation.")
+
+        with card("results_scope"):
+            label("How to read these results")
+            note("The evaluation uses simulated changes on one electricity meter. It compares the three policies over "
+                 "12 planned scenario runs. These results describe this experiment; they do not prove performance "
+                 "on other meters or on future real-world changes.")
 
 elif page == "Forecast":
     st.markdown(f'<div class="ptitle">Forecast</div><div class="psub">Real readings against what the model '
@@ -994,80 +1159,6 @@ elif page == "Retraining":
             v["training_cutoff"] = v["training_cutoff"].astype(str).str[:10]
             st.dataframe(v.fillna("-").astype(str), hide_index=True, width="stretch")
             note("Version 1 is the starting model. Every strategy begins from the same one.")
-
-elif page == "Results":
-    st.markdown('<div class="ptitle">Results</div><div class="psub">All evaluation runs together: three kinds of '
-                'fake drift and a no-drift control, at three start points. This page ignores the run and strategy '
-                'picked in the sidebar.</div>', unsafe_allow_html=True)
-    fin = load_final()
-    if fin is None:
-        st.info("No final results yet. Run `python src/day10.py`, then `python src/day11.py`, and reload this page.")
-    else:
-        by, cost, allrows, find = fin
-        SC = ["level_shift", "variability_shift", "pattern_shift", "no_drift"]
-        SCN = {"level_shift": "Level shift", "variability_shift": "Variability shift",
-               "pattern_shift": "Pattern shift", "no_drift": "No drift (control)"}
-        gain = find["retrain_gain_range"]
-        w = find["wins"]
-        cols = st.columns(4)
-        items = [kpi("Runs", str(find["runs"]), "3 start points x 4 scenarios"),
-                 kpi("Retraining vs never", f'{-gain[0]:+d}% to {-gain[1]:+d}%'.replace("+0%", "0%"),
-                     "average error, drift runs"),
-                 kpi("Only on alert vs 7 days", f'{find["alert_lower_runs"]} : {find["seven_lower_runs"]}',
-                     f'runs won ({find["too_close_runs"]} too close)'),
-                 kpi("Retrain tries per run", f'{find["tries_triggered"]} vs {find["tries_scheduled"]}',
-                     "only on alert vs every 7 days")]
-        for i, (c, html) in enumerate(zip(cols, items)):
-            with c:
-                with card(f"rk{i}"):
-                    st.markdown(html, unsafe_allow_html=True)
-        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-
-        c1, c2 = st.columns(2)
-        with c1:
-            with card("rbar"):
-                label("Average error by scenario (kW, lower is better)")
-                fig = go.Figure()
-                for pol in POLICIES:
-                    d = by[by["policy"] == pol].set_index("scenario").reindex(SC)
-                    fig.add_trace(go.Bar(x=[SCN[s] for s in SC], y=d["MAE"], name=NICE[pol], marker_color=COL[pol],
-                                         texttemplate="%{y:.1f}", textposition="outside"))
-                fig.update_layout(barmode="group", bargap=0.3)
-                fig.update_yaxes(title_text="MAE (kW)")
-                show(style(fig, 330))
-        with c2:
-            with card("rcost"):
-                label("Extra error caused by the fake drift (kW)")
-                fig = go.Figure()
-                for pol in POLICIES:
-                    d = cost[cost["policy"] == pol].set_index("scenario").reindex(SC[:3])
-                    fig.add_trace(go.Bar(x=[SCN[s] for s in SC[:3]], y=d["extra_kw"], name=NICE[pol],
-                                         marker_color=COL[pol], texttemplate="%{y:.1f}", textposition="outside"))
-                fig.update_layout(barmode="group", bargap=0.3)
-                fig.update_yaxes(title_text="Drift run minus control (kW)")
-                show(style(fig, 330))
-
-        with card("rfind"):
-            label("What the results show")
-            st.markdown("".join(f'<div class="stat"><span style="max-width:100%">{s}</span></div>'
-                                for s in find["sentences"]), unsafe_allow_html=True)
-
-        c3, c4 = st.columns([1.5, 1])
-        with c3:
-            with card("rtable"):
-                label("Every run (average error in kW)")
-                t_ = allrows.pivot_table(index=["start", "scenario"], columns="policy", values="MAE")[POLICIES]
-                tbl = pd.DataFrame({"Start": [i[0] for i in t_.index],
-                                    "Scenario": [SCN.get(i[1], i[1]) for i in t_.index],
-                                    **{NICE[p]: [f"{v:.2f}" for v in t_[p]] for p in POLICIES},
-                                    "Lowest": [{"none": "Never", "scheduled": "7 days", "triggered": "Alert"}[v] for v in t_.idxmin(axis=1)]})
-                st.dataframe(tbl, hide_index=True, width="stretch", height=300)
-                note("Compare strategies inside one row. Errors fall in later start points because there is more history.")
-        with c4:
-            with card("rlimit"):
-                label("Known limits")
-                st.markdown("".join(f'<div class="stat"><span style="max-width:100%">{s}</span></div>'
-                                    for s in find["limits"]), unsafe_allow_html=True)
 
 else:
     st.markdown('<div class="ptitle">Settings</div><div class="psub">Everything needed to repeat this '

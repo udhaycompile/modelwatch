@@ -3,3 +3,8 @@ data/raw/
 data/processed/
 .DS_Store
 models/
+.streamlit/secrets.toml
+
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
