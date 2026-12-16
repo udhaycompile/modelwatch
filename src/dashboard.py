@@ -19,7 +19,7 @@ NICE = {"none": "Never retrain", "scheduled": "Every 7 days", "triggered": "Only
 COL = {"none": "#94A3B8", "scheduled": "#60A5FA", "triggered": "#FBBF24"}
 OK, BAD, MUTE, TEXT, SOFT = "#34D399", "#F87171", "#8A97B1", "#E6EBF5", "#A9B4CC"
 WEEK = 672
-PAGES = ["Overview", "Forecast", "Monitoring", "3D view", "Retraining", "Settings"]
+PAGES = ["Overview", "Forecast", "Monitoring", "3D view", "Retraining", "Results", "Settings"]
 
 st.set_page_config(page_title="ModelWatch", layout="wide", initial_sidebar_state="expanded")
 
@@ -590,6 +590,17 @@ def load(run):
 
 
 @st.cache_data
+def load_final():
+    """The Day 11 summary files (None until python src/day11.py has been run)."""
+    r = Path("results")
+    try:
+        return (pd.read_csv(r / "final_by_scenario.csv"), pd.read_csv(r / "final_drift_cost.csv"),
+                pd.read_csv(r / "day10_summary.csv"), json.loads((r / "final_findings.json").read_text()))
+    except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError):
+        return None
+
+
+@st.cache_data
 def drift_scores(run):
     """PSI of the last 7 days of real readings against the fixed reference weeks."""
     cfg, pred, daily, *_ = load(run)
@@ -983,6 +994,80 @@ elif page == "Retraining":
             v["training_cutoff"] = v["training_cutoff"].astype(str).str[:10]
             st.dataframe(v.fillna("-").astype(str), hide_index=True, width="stretch")
             note("Version 1 is the starting model. Every strategy begins from the same one.")
+
+elif page == "Results":
+    st.markdown('<div class="ptitle">Results</div><div class="psub">All evaluation runs together: three kinds of '
+                'fake drift and a no-drift control, at three start points. This page ignores the run and strategy '
+                'picked in the sidebar.</div>', unsafe_allow_html=True)
+    fin = load_final()
+    if fin is None:
+        st.info("No final results yet. Run `python src/day10.py`, then `python src/day11.py`, and reload this page.")
+    else:
+        by, cost, allrows, find = fin
+        SC = ["level_shift", "variability_shift", "pattern_shift", "no_drift"]
+        SCN = {"level_shift": "Level shift", "variability_shift": "Variability shift",
+               "pattern_shift": "Pattern shift", "no_drift": "No drift (control)"}
+        gain = find["retrain_gain_range"]
+        w = find["wins"]
+        cols = st.columns(4)
+        items = [kpi("Runs", str(find["runs"]), "3 start points x 4 scenarios"),
+                 kpi("Retraining vs never", f'{-gain[0]:+d}% to {-gain[1]:+d}%'.replace("+0%", "0%"),
+                     "average error, drift runs"),
+                 kpi("Only on alert vs 7 days", f'{find["alert_lower_runs"]} : {find["seven_lower_runs"]}',
+                     f'runs won ({find["too_close_runs"]} too close)'),
+                 kpi("Retrain tries per run", f'{find["tries_triggered"]} vs {find["tries_scheduled"]}',
+                     "only on alert vs every 7 days")]
+        for i, (c, html) in enumerate(zip(cols, items)):
+            with c:
+                with card(f"rk{i}"):
+                    st.markdown(html, unsafe_allow_html=True)
+        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+
+        c1, c2 = st.columns(2)
+        with c1:
+            with card("rbar"):
+                label("Average error by scenario (kW, lower is better)")
+                fig = go.Figure()
+                for pol in POLICIES:
+                    d = by[by["policy"] == pol].set_index("scenario").reindex(SC)
+                    fig.add_trace(go.Bar(x=[SCN[s] for s in SC], y=d["MAE"], name=NICE[pol], marker_color=COL[pol],
+                                         texttemplate="%{y:.1f}", textposition="outside"))
+                fig.update_layout(barmode="group", bargap=0.3)
+                fig.update_yaxes(title_text="MAE (kW)")
+                show(style(fig, 330))
+        with c2:
+            with card("rcost"):
+                label("Extra error caused by the fake drift (kW)")
+                fig = go.Figure()
+                for pol in POLICIES:
+                    d = cost[cost["policy"] == pol].set_index("scenario").reindex(SC[:3])
+                    fig.add_trace(go.Bar(x=[SCN[s] for s in SC[:3]], y=d["extra_kw"], name=NICE[pol],
+                                         marker_color=COL[pol], texttemplate="%{y:.1f}", textposition="outside"))
+                fig.update_layout(barmode="group", bargap=0.3)
+                fig.update_yaxes(title_text="Drift run minus control (kW)")
+                show(style(fig, 330))
+
+        with card("rfind"):
+            label("What the results show")
+            st.markdown("".join(f'<div class="stat"><span style="max-width:100%">{s}</span></div>'
+                                for s in find["sentences"]), unsafe_allow_html=True)
+
+        c3, c4 = st.columns([1.5, 1])
+        with c3:
+            with card("rtable"):
+                label("Every run (average error in kW)")
+                t_ = allrows.pivot_table(index=["start", "scenario"], columns="policy", values="MAE")[POLICIES]
+                tbl = pd.DataFrame({"Start": [i[0] for i in t_.index],
+                                    "Scenario": [SCN.get(i[1], i[1]) for i in t_.index],
+                                    **{NICE[p]: [f"{v:.2f}" for v in t_[p]] for p in POLICIES},
+                                    "Lowest": [{"none": "Never", "scheduled": "7 days", "triggered": "Alert"}[v] for v in t_.idxmin(axis=1)]})
+                st.dataframe(tbl, hide_index=True, width="stretch", height=300)
+                note("Compare strategies inside one row. Errors fall in later start points because there is more history.")
+        with c4:
+            with card("rlimit"):
+                label("Known limits")
+                st.markdown("".join(f'<div class="stat"><span style="max-width:100%">{s}</span></div>'
+                                    for s in find["limits"]), unsafe_allow_html=True)
 
 else:
     st.markdown('<div class="ptitle">Settings</div><div class="psub">Everything needed to repeat this '

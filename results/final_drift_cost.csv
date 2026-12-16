@@ -1,0 +1,10 @@
+scenario,policy,extra_kw,extra_pct
+level_shift,none,6.76,104.6
+level_shift,scheduled,1.77,35.6
+level_shift,triggered,1.7,34.1
+variability_shift,none,1.76,26.5
+variability_shift,scheduled,1.03,21.1
+variability_shift,triggered,0.92,18.4
+pattern_shift,none,0.33,5.6
+pattern_shift,scheduled,0.49,10.0
+pattern_shift,triggered,0.39,7.5

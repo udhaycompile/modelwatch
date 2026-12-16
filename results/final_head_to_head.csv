@@ -1,0 +1,13 @@
+run_id,start,scenario,none,scheduled,triggered,alert_vs_7days_pct,result
+eval_2011-06-06_level_shift,2011-06-06,level_shift,18.85,9.17,8.58,-6.43,alert lower
+eval_2011-06-06_no_drift,2011-06-06,no_drift,9.76,6.52,6.07,-6.9,alert lower
+eval_2011-06-06_pattern_shift,2011-06-06,pattern_shift,10.09,7.17,6.7,-6.56,alert lower
+eval_2011-06-06_variability_shift,2011-06-06,variability_shift,12.32,7.85,7.34,-6.5,alert lower
+eval_2012-06-04_level_shift,2012-06-04,level_shift,12.33,6.02,6.0,-0.33,too close
+eval_2012-06-04_no_drift,2012-06-04,no_drift,5.6,4.64,4.61,-0.65,too close
+eval_2012-06-04_pattern_shift,2012-06-04,pattern_shift,5.93,5.05,5.03,-0.4,too close
+eval_2012-06-04_variability_shift,2012-06-04,variability_shift,7.37,5.7,5.66,-0.7,too close
+eval_2013-06-03_level_shift,2013-06-03,level_shift,8.92,4.83,5.06,4.76,7 days lower
+eval_2013-06-03_no_drift,2013-06-03,no_drift,4.45,3.54,3.87,9.32,7 days lower
+eval_2013-06-03_pattern_shift,2013-06-03,pattern_shift,4.79,3.94,3.99,1.27,too close
+eval_2013-06-03_variability_shift,2013-06-03,variability_shift,5.41,4.25,4.31,1.41,too close
