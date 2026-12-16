@@ -16,16 +16,20 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from checks import install_guard, load_series, need
 from drift import inject, make_features
 from policies import CONFIG, FEATURES, MODEL_SETTINGS, run_policy, summarize
 from records import save_run
 
+install_guard("day10")        # any crash is shown clearly and written to results/errors.log
 FORCE = "--force" in sys.argv
 DAYS = 28
 POLICIES = ["none", "scheduled", "triggered"]
 WINDOW = 96
 
-s = pd.read_csv("data/processed/series.csv", index_col=0, parse_dates=True)["power_kw"]
+need("results/split.json", "results/monitor_config.json", "results/drift_plan.json", "results/model_v1.json",
+     "results/series_info.json", "models/model_v1.joblib")
+s = load_series("data/processed/series.csv")       # stops with a clear message if the file is wrong
 split = json.loads(Path("results/split.json").read_text())
 threshold = json.loads(Path("results/monitor_config.json").read_text())["threshold_mae"]
 plan = json.loads(Path("results/drift_plan.json").read_text())
@@ -64,7 +68,8 @@ for st in STARTS:
         run_id = f"eval_{st}_{sc}"
         run_ids.append(run_id)
         folder = Path("results/runs") / run_id
-        if (folder / "summary.csv").exists() and not FORCE:
+        # a run counts as finished only when its LAST file (model_versions.json) was also written
+        if (folder / "summary.csv").exists() and (folder / "model_versions.json").exists() and not FORCE:
             print(f"[skip] {run_id} (already done)")
             continue
         t0 = time.time()

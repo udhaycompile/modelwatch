@@ -15,6 +15,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from checks import install_guard, need
+
+install_guard("day11")
+
 POLICIES = ["none", "scheduled", "triggered"]
 NICE = {"none": "Never retrain", "scheduled": "Every 7 days", "triggered": "Only on alert"}
 SCEN = ["level_shift", "variability_shift", "pattern_shift"]
@@ -22,6 +26,7 @@ CLOSE = 2.0          # a difference under 2% is called "too close to call"
 DAYS = 28
 
 res = Path("results")
+need(res / "day10_summary.csv", res / "drift_plan.json", res / "monitor_config.json", res / "series_info.json")
 allrows = pd.read_csv(res / "day10_summary.csv")
 plan = json.loads((res / "drift_plan.json").read_text())
 mon = json.loads((res / "monitor_config.json").read_text())

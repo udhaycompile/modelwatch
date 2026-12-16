@@ -1,0 +1,207 @@
+{
+  "finished_at": "2026-12-16T09:50:36",
+  "passed": 26,
+  "total": 26,
+  "raw_sha256": "d51565f2cb5a6b768d06ba1bbd3c084c6e2f3aab07f00c6f2dcb80e90175124b",
+  "quick_mode": false,
+  "tests": [
+    {
+      "id": "NEG-01",
+      "test": "file does not exist",
+      "passed": true,
+      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/nope.csv. Run the "
+    },
+    {
+      "id": "NEG-02",
+      "test": "empty file",
+      "passed": true,
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/empty.csv is empty"
+    },
+    {
+      "id": "NEG-03",
+      "test": "header only, no rows",
+      "passed": true,
+      "detail": "message: the series is empty"
+    },
+    {
+      "id": "NEG-04",
+      "test": "required column missing",
+      "passed": true,
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_ftf33yue/col.csv has no column 'power_kw' ("
+    },
+    {
+      "id": "NEG-05",
+      "test": "text instead of a number",
+      "passed": true,
+      "detail": "message: column 'power_kw' contains text that is not a number"
+    },
+    {
+      "id": "NEG-06",
+      "test": "empty reading (missing value)",
+      "passed": true,
+      "detail": "message: 1 readings are missing (empty or not a number)"
+    },
+    {
+      "id": "NEG-07",
+      "test": "same timestamp twice",
+      "passed": true,
+      "detail": "message: 1 timestamps appear twice"
+    },
+    {
+      "id": "NEG-08",
+      "test": "timestamps not in order",
+      "passed": true,
+      "detail": "message: timestamps are not in time order"
+    },
+    {
+      "id": "NEG-09",
+      "test": "negative power",
+      "passed": true,
+      "detail": "message: 1 readings are negative (power cannot be negative)"
+    },
+    {
+      "id": "NEG-10",
+      "test": "too few readings",
+      "passed": true,
+      "detail": "message: the series has only 500 readings, at least 8064 are needed"
+    },
+    {
+      "id": "NEG-11",
+      "test": "gap in readings is reported (warning, not silent)",
+      "passed": true,
+      "detail": "logged as a warning"
+    },
+    {
+      "id": "NEG-12",
+      "test": "day10 on a file with a missing column stops with an error",
+      "passed": true,
+      "detail": "exit code 1, logged, no finished run"
+    },
+    {
+      "id": "NEG-13",
+      "test": "day10 with a required file missing stops with an error",
+      "passed": true,
+      "detail": "exit code 1"
+    },
+    {
+      "id": "NEG-14",
+      "test": "a training failure stops the run, is logged and nothing is marked successful",
+      "passed": true,
+      "detail": "exit code 1"
+    },
+    {
+      "id": "NEG-15",
+      "test": "dashboard shows a damaged run as an error message (no crash)",
+      "passed": true,
+      "detail": "1 error message shown"
+    },
+    {
+      "id": "INT-01",
+      "test": "all result files from Days 2 to 11 exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "INT-02",
+      "test": "train, calibration, validation and evaluation are in time order, no overlap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "INT-03",
+      "test": "all 13 runs have complete records and the same frozen alert limit (AC-08, NFR-04)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "INT-04",
+      "test": "dashboard opens all 7 pages for 13 runs without errors (AC-09)",
+      "passed": true,
+      "detail": "91 page views in 5s"
+    },
+    {
+      "id": "INT-05",
+      "test": "day11 reruns cleanly and gives identical findings (repeatable)",
+      "passed": true,
+      "detail": "same fingerprint"
+    },
+    {
+      "id": "TIME",
+      "test": "load and profile MT_250 from the raw file: median 0.2s, max 0.3s, limit 180s",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "TIME",
+      "test": "one model fit, first model (4,704 rows): median 0.1s, max 0.2s, limit 60s",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "TIME",
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.6s, max 2.7s, limit 60s",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "TIME",
+      "test": "dashboard first load: median 0.3s, max 0.3s, limit 10s",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "AC-12",
+      "test": "raw dataset fingerprint is unchanged after all tests",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "NFR-06",
+      "test": "results are written to separate folders, never into data/raw",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "timings": [
+    {
+      "test": "load and profile MT_250 from the raw file",
+      "run1": 0.26,
+      "run2": 0.25,
+      "run3": 0.25,
+      "median_s": 0.25,
+      "max_s": 0.26,
+      "limit_s": 180,
+      "passed": true
+    },
+    {
+      "test": "one model fit, first model (4,704 rows)",
+      "run1": 0.18,
+      "run2": 0.15,
+      "run3": 0.15,
+      "median_s": 0.15,
+      "max_s": 0.18,
+      "limit_s": 60,
+      "passed": true
+    },
+    {
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows)",
+      "run1": 2.67,
+      "run2": 2.56,
+      "run3": 2.62,
+      "median_s": 2.62,
+      "max_s": 2.67,
+      "limit_s": 60,
+      "passed": true
+    },
+    {
+      "test": "dashboard first load (after results exist)",
+      "run1": 0.33,
+      "run2": 0.31,
+      "run3": 0.31,
+      "median_s": 0.31,
+      "max_s": 0.33,
+      "limit_s": 10,
+      "passed": true
+    }
+  ]
+}
