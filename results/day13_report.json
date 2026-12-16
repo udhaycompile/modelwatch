@@ -1,0 +1,85 @@
+{
+  "finished_at": "2026-12-16T10:00:14",
+  "passed": 13,
+  "total": 13,
+  "tests": [
+    {
+      "id": "REPRO-1",
+      "test": "rebuild eval_2011-06-06_level_shift from config.json: same result",
+      "passed": true,
+      "detail": "3 strategies, forecasts and retrain events identical, 4s"
+    },
+    {
+      "id": "REPRO-2",
+      "test": "rebuild eval_2013-06-03_no_drift from config.json: same result",
+      "passed": true,
+      "detail": "3 strategies, forecasts and retrain events identical, 12s"
+    },
+    {
+      "id": "REPRO-3",
+      "test": "every run records dataset, series, dates, model, policy, scenario and seed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "MOD-1",
+      "test": "layer rules hold (screen does not train, logic does not draw)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "MOD-2",
+      "test": "every file in src has a described job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "MOD-3",
+      "test": "every file starts with a short description",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-1",
+      "test": "all 7 libraries are open source",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-2",
+      "test": "requirements.txt written with exact versions",
+      "passed": true,
+      "detail": "7 packages"
+    },
+    {
+      "id": "DEP-3",
+      "test": "no cloud, database or paid-API library is used",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DEP-4",
+      "test": "dashboard usage statistics are switched off (stays fully local)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DOC-1",
+      "test": "README.md and docs/DEMO_SCRIPT.md written",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "DOC-2",
+      "test": "every script named in the documents exists",
+      "passed": true,
+      "detail": "missing: "
+    },
+    {
+      "id": "DOC-3",
+      "test": "no empty placeholders left in the documents",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
