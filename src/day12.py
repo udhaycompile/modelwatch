@@ -331,6 +331,90 @@ after_f = sha256(RESULTS / "final_findings.json")
 record("INT-05", "day11 reruns cleanly and gives identical findings (repeatable)", r.returncode == 0 and before_f == after_f,
        "same fingerprint" if before_f == after_f else "output changed")
 
+# ====================================================================== 2b. final report (PDF, Word, print page)
+print("\n--- Final report: PDF, Word and print page ---")
+REPORT_RUNNER = r"""
+import json, sys
+from streamlit.testing.v1 import AppTest
+dash = sys.argv[1]
+out = {}
+try:
+    at = AppTest.from_file(dash, default_timeout=180)
+    at.session_state["official_authenticated"] = True
+    at = at.run()
+    at.radio[0].set_value("Results").run()
+    btn = [b for b in at.button if b.key == "mw_report_create"]
+    out["panel_shown"] = bool(btn) and not at.exception
+    if btn:
+        btn[0].click().run()
+        files = at.session_state["mw_report_files"] if "mw_report_files" in at.session_state else None
+        out["built"] = bool(files) and bool(files["pdf"]) and bool(files["docx"]) and not at.exception
+        out["error_shown"] = len(at.error) + len(at.warning)
+except Exception as err:
+    out["error"] = type(err).__name__ + ": " + str(err)[:200]
+print("@@" + json.dumps(out))
+"""
+if not (SRC / "report.py").exists():
+    for tid in ("REP-1", "REP-2", "REP-3", "REP-4", "REP-5", "REP-6"):
+        record(tid, "final report", True, "this project has no report feature (not applicable)")
+else:
+    import io
+    import re as _re
+    import zipfile
+    sys.path.insert(0, str(SRC))
+    import report as report_mod
+    try:
+        rep, rep_err = report_mod.build_all(str(RESULTS)), ""
+    except Exception as e:
+        rep, rep_err = None, type(e).__name__ + ": " + str(e)[:150]
+    pdf = rep["pdf"] if rep else b""
+    pages = len(_re.findall(rb"/Type\s*/Page[^s]", pdf))
+    record("REP-1", "report PDF is a real PDF with several pages", pdf[:4] == b"%PDF" and len(pdf) > 20000 and pages >= 2,
+           rep_err or f"{len(pdf) // 1024} KB, {pages} pages")
+    text, n_tables, n_pics, doc_ok = "", 0, 0, False
+    if rep:
+        try:
+            import docx as _docx
+            d = _docx.Document(io.BytesIO(rep["docx"]))
+            text = "\n".join(p.text for p in d.paragraphs)
+            for t in d.tables:
+                n_tables += 1
+                text += "\n" + "\n".join(c.text for r in t.rows for c in r.cells)
+            n_pics = len(d.inline_shapes)
+            doc_ok = zipfile.is_zipfile(io.BytesIO(rep["docx"]))
+        except Exception as e:
+            rep_err = type(e).__name__ + ": " + str(e)[:120]
+    record("REP-2", "report Word file opens and has the sections, tables and charts",
+           doc_ok and "Summary" in text and "Every run" in text and n_tables >= 3 and n_pics >= 2,
+           rep_err or f"{n_tables} tables, {n_pics} charts")
+    fs = pd.read_csv(RESULTS / "final_by_scenario.csv")
+    wanted = {f"{v:.2f}" for v in fs["MAE"]}
+    missing_nums = sorted(x for x in wanted if x not in text)
+    record("REP-3", "numbers in the report match the saved result files", bool(rep) and not missing_nums,
+           f"{len(wanted)} numbers checked" if not missing_nums else "not found: " + ", ".join(missing_nums[:4]))
+    h, hp = (rep or {}).get("html", ""), (rep or {}).get("html_print", "")
+    external = _re.findall(r"""(?:src|href)=["']https?://""", h)
+    record("REP-4", "print page is one self-contained file (no internet needed) and prints only when asked",
+           bool(h) and not external and "<img" in h and "window.print" not in h and "window.print" in hp,
+           f"external links: {len(external)}")
+    try:
+        report_mod.build_all(str(tmp / "nothing_here"))
+        ok5, msg5 = False, "no error raised"
+    except FileNotFoundError as e:
+        ok5, msg5 = len(str(e)) > 20, str(e)[:80]
+    except Exception as e:
+        ok5, msg5 = False, type(e).__name__
+    record("REP-5", "report on missing results stops with a clear message", ok5, msg5)
+    r = run_py(["-c", REPORT_RUNNER, str(SRC / "dashboard.py")], Path.cwd())
+    line = [x for x in r.stdout.splitlines() if x.startswith("@@")]
+    res = json.loads(line[0][2:]) if line else {"error": (r.stderr or r.stdout)[-200:]}
+    if "report_panel" not in (SRC / "dashboard.py").read_text():
+        record("REP-6", "Results page has the Final report panel", False, "run: python src/apply_ui_update.py")
+    else:
+        record("REP-6", "Results page shows the Final report panel and the button builds the files",
+               res.get("panel_shown", False) and res.get("built", False) and res.get("error_shown", 1) == 0,
+               res.get("error", "") or str(res)[:100])
+
 # ====================================================================== 3. timings (AC-11, NFR-02)
 print("\n--- Timings: 3 runs each ---")
 timings = []

@@ -258,6 +258,11 @@ sec_ok = all(t["passed"] for t in d13["tests"] if t["id"].startswith("SEC-"))
 add("SEC", "Login keeps strangers out; private login file stays out of Git", "day12 NEG-16 to NEG-18, day13 SEC-1/2",
     login_ok and sec_ok, "password check, blocked visitors, wrong ID/password rejected, secrets file ignored by Git")
 
+rep_ids = [f"REP-{i}" for i in range(1, 7)]
+rep_ok = all(any(t["id"] == n and t["passed"] for t in d12_all["tests"]) for n in rep_ids)
+add("REP", "Final report (PDF, Word, print) builds from the saved results and matches them", "day12 REP-1 to REP-6",
+    rep_ok, "PDF and Word open, numbers match the result files, print page is self-contained, missing results stop clearly")
+
 # ====================================================================== 4. documents
 print("\n--- 4. Documents ---")
 ac = [c for c in checks if c["id"].startswith("AC-")]
@@ -344,6 +349,9 @@ LIM = [
      "Use a proper identity service if the dashboard is ever hosted online.", "NFR-07"),
     ("L13", "Scope", "Local only: no cloud hosting, no live data, one client.", "Outside the MVP by design.",
      "Phase 2 in the SRS.", "Section 8.1"),
+    ("L14", "Report", "The final report is a snapshot of the saved result files, made when you press Create report.",
+     "If you rerun experiments later, press Create report again; an old report is not updated by itself. Print uses your browser's print window.",
+     "Optional: add a date stamp check or auto-refresh in a later version.", "Extra (not in SRS)"),
 ]
 decisions = [
     "Start points (2011-06-06, 2012-06-04, 2013-06-03) were kept as planned and fixed before any evaluation run.",

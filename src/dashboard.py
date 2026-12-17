@@ -3,7 +3,11 @@
 Run from the project folder:  streamlit run src/dashboard.py
 """
 import base64
+import html
+import io
 import json
+import textwrap
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -12,6 +16,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 from plotly.subplots import make_subplots
 from official_auth import check_login
+from login_view import animated_login
+from report_ui import report_panel
 
 from drift import psi
 
@@ -39,7 +45,7 @@ html, body {
     linear-gradient(160deg, #0A0F1C, #101A30);
   background-attachment: fixed; min-height: 100%;
 }
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], header[data-testid="stHeader"] { background: transparent !important; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], header[data-testid="stHeader"] { background: transparent !important; position:relative; z-index:2; }
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stDecoration"], footer { display: none !important; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1380px; }
@@ -55,7 +61,7 @@ div[class*="st-key-card"] {
 .big { font-size: 26px; font-weight: 600; margin-top: 6px; color: #E6EBF5; line-height: 1.2; }
 .sub { font-size: 12.5px; color: #8A97B1; margin-top: 6px; }
 .note { font-size: 13px; color: #A9B4CC; margin-top: 8px; line-height: 1.5; }
-.ptitle { font-size: 24px; font-weight: 600; color: #E6EBF5; margin: 0; }
+.ptitle { font-size: 26px; font-weight: 600; color: #E6EBF5; margin: 0; }
 .psub { font-size: 14px; color: #8A97B1; margin: 4px 0 18px 0; }
 .brand { font-size: 19px; font-weight: 600; color: #E6EBF5; }
 .brandsub { font-size: 12px; color: #8A97B1; margin-bottom: 18px; }
@@ -67,6 +73,13 @@ div[class*="st-key-card"] {
 .stat { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); display:flex; justify-content:space-between; font-size:14px; color:#A9B4CC; }
 .stat b { color:#E6EBF5; font-weight:600; }
 .stat:last-child { border-bottom: none; }
+.mw-print-link { display:inline-block;margin:4px 0 12px;padding:10px 16px;border-radius:10px;background:linear-gradient(100deg,#38BDF8,#6366F1);color:white !important;text-decoration:none;font-weight:600;box-shadow:0 6px 24px rgba(56,189,248,.2); }
+.mw-doc-build { display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;margin:12px 0 16px;padding:15px 16px;border:1px solid rgba(125,211,252,.24);border-radius:14px;background:linear-gradient(110deg,rgba(14,31,54,.8),rgba(31,43,75,.55));box-shadow:0 0 28px rgba(56,189,248,.09); }
+.mw-doc-icon { width:34px;height:42px;flex:none;border-radius:6px 10px 6px 6px;border:1px solid rgba(125,211,252,.58);background:linear-gradient(145deg,rgba(125,211,252,.18),rgba(99,102,241,.14));padding:12px 7px;display:flex;flex-direction:column;gap:4px;animation:mwpage .8s ease-out both; }
+.mw-doc-icon i {height:2px;border-radius:3px;background:rgba(191,219,254,.75);transform-origin:left;animation:mwline .65s ease both;} .mw-doc-icon i:nth-child(2){animation-delay:.15s;width:80%}.mw-doc-icon i:nth-child(3){animation-delay:.28s;width:60%}
+.mw-doc-build b,.mw-doc-build span {display:block}.mw-doc-build b{font-size:13px;color:#E6EBF5}.mw-doc-build span{font-size:12px;color:#A9B4CC;margin-top:4px}.mw-doc-progress{position:absolute;left:0;bottom:0;width:100%;height:2px;background:rgba(125,211,252,.12)}.mw-doc-progress i{display:block;height:100%;background:linear-gradient(90deg,#38BDF8,#A5B4FC,#38BDF8);box-shadow:0 0 12px #38BDF8;animation:mwprogress 1.8s ease-in-out infinite}
+@keyframes mwpage{from{transform:translateY(12px) rotate(-6deg);opacity:.3}to{transform:none;opacity:1}}@keyframes mwline{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes mwprogress{0%{width:4%;transform:translateX(0)}50%{width:46%;transform:translateX(60%)}100%{width:18%;transform:translateX(470%)}}
+@media (prefers-reduced-motion: reduce){.mw-doc-icon,.mw-doc-icon i,.mw-doc-progress i{animation:none}}
 .tl { position: relative; padding-left: 22px; margin-bottom: 16px; border-left: 1px solid rgba(255,255,255,.12); }
 .tl .d { position:absolute; left:-5px; top:5px; width:9px; height:9px; border-radius:50%; }
 .tl .t { font-size: 14px; color:#E6EBF5; font-weight:500; }
@@ -144,79 +157,75 @@ div[class*="st-key-card"].mw-danger { border-color: rgba(248,113,113,.7); animat
 st.markdown(CSS, unsafe_allow_html=True)
 
 
+LOGIN_FX_JS = """
+<script>
+(function () {
+  const P=window.parent, D=P.document;
+  if (P.__mwElectric) return;
+  const reduced=P.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas=D.createElement('canvas'); canvas.id='mw-electric-field';
+  Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',pointerEvents:'none',zIndex:'1',opacity:'.82'});
+  D.body.appendChild(canvas);
+  const ctx=canvas.getContext('2d'); let W=0,H=0,scale=1,points=[],edges=[],sparks=[],mx=.5,my=.5;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function resize(){
+    W=P.innerWidth;H=P.innerHeight;scale=Math.min(P.devicePixelRatio||1,1.5);
+    canvas.width=W*scale;canvas.height=H*scale;ctx.setTransform(scale,0,0,scale,0,0);
+    const cols=Math.max(4,Math.min(8,Math.round(W/180))),rows=4;
+    points=[];edges=[];sparks=[];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)points.push({x:W*(.08+.84*x/(cols-1))+rand(-18,18),y:H*(.13+.72*y/(rows-1))+rand(-20,20),phase:rand(0,6.28)});
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const i=y*cols+x;if(x<cols-1)edges.push([i,i+1]);if(y<rows-1)edges.push([i,i+cols]);
+      if(x<cols-1&&y<rows-1&&Math.random()<.46)edges.push([i,i+cols+1]);
+    }
+    for(let i=0;i<58;i++)sparks.push({x:rand(0,W),y:rand(0,H),r:rand(.5,1.6),p:rand(0,6.28),v:rand(.4,1.6)});
+  }
+  resize();P.addEventListener('resize',resize);
+  P.addEventListener('pointermove',e=>{mx=e.clientX/W;my=e.clientY/H;},{passive:true});
+  function draw(t){
+    P.requestAnimationFrame(draw);if(reduced||D.hidden)return;
+    ctx.clearRect(0,0,W,H);
+    const ox=(mx-.5)*14,oy=(my-.5)*10;
+    ctx.save();ctx.translate(ox,oy);
+    edges.forEach((e,i)=>{
+      const a=points[e[0]],b=points[e[1]];
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(93,156,220,.105)';ctx.lineWidth=1;ctx.stroke();
+      const q=(t*.000055+i*.173)%1,x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q;
+      const glow=ctx.createRadialGradient(x,y,0,x,y,12);glow.addColorStop(0,'rgba(125,211,252,.85)');glow.addColorStop(1,'rgba(56,189,248,0)');
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.fill();
+      ctx.fillStyle='rgba(191,232,255,.95)';ctx.beginPath();ctx.arc(x,y,1.5,0,6.283);ctx.fill();
+    });
+    points.forEach((n,i)=>{
+      const pulse=.35+.3*(.5+.5*Math.sin(t*.001+n.phase));
+      ctx.beginPath();ctx.arc(n.x,n.y,2.2,0,6.283);ctx.fillStyle=`rgba(165,180,252,${pulse})`;ctx.shadowBlur=13;ctx.shadowColor='rgba(56,189,248,.6)';ctx.fill();ctx.shadowBlur=0;
+    });
+    sparks.forEach(s=>{s.p+=s.v*.018;const a=.1+.45*(.5+.5*Math.sin(s.p));ctx.fillStyle=`rgba(210,235,255,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();});
+    ctx.restore();
+  }
+  P.requestAnimationFrame(draw);
+  let tilt=null;
+  D.addEventListener('pointermove',e=>{
+    if(reduced)return;
+    const login=e.target.closest('.mw-login-visual');
+    const card=e.target.closest('[class*="st-key-card"]');
+    const target=login||card;
+    if(tilt&&tilt!==target){tilt.style.transform='';tilt=null;}
+    if(!target)return;tilt=target;
+    const r=target.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;
+    const chart=target.querySelector('.js-plotly-plot');
+    target.style.transform=`perspective(1100px) translateY(-3px) rotateX(${-ny*(chart?1.2:4)}deg) rotateY(${nx*(chart?1.5:5)}deg)`;
+    target.style.setProperty('--mx',`${(nx+.5)*100}%`);target.style.setProperty('--my',`${(ny+.5)*100}%`);
+  },true);
+  D.documentElement.addEventListener('mouseleave',()=>{if(tilt){tilt.style.transform='';tilt=null;}});
+  P.__mwElectric={canvas};
+})();
+</script>
+"""
+
 # ------------------------------------------------------------------ officials sign-in
 def officials_login():
-    """Show the private sign-in screen and stop before reading dashboard data."""
-    st.markdown("""
-    <style>
-    section[data-testid="stSidebar"] { display:none; }
-    .block-container { max-width: 1120px; padding-top: 5vh; }
-    .mw-login-shell { min-height: 72vh; display:flex; align-items:center; }
-    .mw-login-kicker { color:#7DD3FC; font-size:12px; font-weight:700; letter-spacing:.18em; }
-    .mw-login-title { color:#F1F5FF; font-size:clamp(38px,5vw,62px); line-height:1.02;
-      font-weight:700; letter-spacing:-.045em; margin:16px 0 14px; }
-    .mw-login-copy { color:#A9B4CC; font-size:16px; line-height:1.7; max-width:480px; }
-    .mw-login-visual { padding:34px; border:1px solid rgba(125,211,252,.22); border-radius:24px;
-      background:linear-gradient(145deg,rgba(16,32,58,.9),rgba(9,15,29,.82));
-      box-shadow:0 24px 90px rgba(0,0,0,.42),0 0 46px rgba(56,189,248,.12); }
-    .mw-login-mark { font-size:40px; filter:drop-shadow(0 0 16px rgba(56,189,248,.75)); }
-    .mw-login-divider { height:1px; margin:24px 0; background:linear-gradient(90deg,rgba(125,211,252,.55),transparent); }
-    .mw-login-small { color:#8291AE; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
-    div[data-testid="stForm"] { background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.1);
-      border-radius:20px; padding:24px; box-shadow:0 18px 50px rgba(0,0,0,.3); }
-    div[data-testid="stForm"] button[kind="primary"] { width:100%; min-height:48px; border-radius:12px;
-      background:linear-gradient(100deg,#38BDF8,#6366F1); border:0; color:white; font-weight:700;
-      box-shadow:0 6px 24px rgba(56,189,248,.28); }
-    div[data-testid="stForm"] button[kind="primary"]:hover { box-shadow:0 8px 32px rgba(99,102,241,.5); transform:translateY(-1px); }
-    @media (max-width: 760px) { .mw-login-shell { min-height:auto; } }
-    </style>
-    """, unsafe_allow_html=True)
-
-    # If no private setup exists yet, explain how to create it without exposing a password.
-    try:
-        login_config = st.secrets.get("official_login", {})
-    except Exception:
-        login_config = {}
-    if not login_config:
-        st.error("Officials access is not set up yet. In Terminal, run: python src/setup_official_login.py")
-        st.stop()
-
-    left, right = st.columns([1.05, .95], gap="large", vertical_alignment="center")
-    with left:
-        st.markdown("""
-        <div class="mw-login-shell"><div>
-          <div class="mw-login-kicker">MODELWATCH · OFFICIAL ACCESS</div>
-          <div class="mw-login-title">Power insight.<br>Protected access.</div>
-          <div class="mw-login-copy">A private workspace for approved officials to review forecasts,
-          monitor model health, and inspect retraining results.</div>
-          <div style="height:26px"></div>
-          <div class="mw-login-small">◈ &nbsp; Encrypted password check &nbsp; · &nbsp; Access controlled</div>
-        </div></div>
-        """, unsafe_allow_html=True)
-    with right:
-        st.markdown("""
-        <div class="mw-login-visual"><div class="mw-login-mark">⚡</div>
-          <div class="mw-login-kicker" style="margin-top:14px">OFFICIALS PORTAL</div>
-          <div style="font-size:24px;font-weight:650;color:#F1F5FF;margin-top:8px">Sign in to ModelWatch</div>
-          <div class="mw-login-copy" style="font-size:14px;margin-top:8px">Use the ID and password given to you by the project owner.</div>
-          <div class="mw-login-divider"></div>
-          <div class="mw-login-small">Restricted workspace · Authorized users only</div>
-        </div>
-        """, unsafe_allow_html=True)
-        with st.form("official_login_form", clear_on_submit=False):
-            login_id = st.text_input("OFFICIAL ID", placeholder="Enter your ID")
-            password = st.text_input("PASSWORD", type="password", placeholder="Enter your password")
-            submitted = st.form_submit_button("Sign in securely", type="primary", use_container_width=True)
-        if submitted:
-            if check_login(login_id, password, login_config):
-                st.session_state["official_authenticated"] = True
-                st.rerun()
-            st.error("That ID or password did not match. Please try again.")
-    st.stop()
-
-
-if not st.session_state.get("official_authenticated", False):
-    officials_login()
+    animated_login(check_login)
 
 
 
@@ -224,6 +233,8 @@ FX_JS = """
 <script>
 (function () {
   const P = window.parent, D = P.document;
+  const loginField = D.getElementById('mw-electric-field');
+  if (loginField) loginField.remove();
   const opts = __OPTS__;
   const SOUND_URL = __SOUND_URL__;
   if (P.__mw) { P.__mw.opts = opts; return; }
@@ -552,6 +563,10 @@ FX_JS = """
 </script>
 """
 
+if not st.session_state.get("official_authenticated", False):
+    officials_login()
+
+
 # ------------------------------------------------------------------ helpers
 def rgba(hex_color, a):
     h = hex_color.lstrip("#")
@@ -638,6 +653,80 @@ def fmt(x, digits=2):
     return "-" if x is None or pd.isna(x) else (f"{x:.{digits}f}" if isinstance(x, float) else str(x))
 
 
+def report_lines(title, details, table_rows):
+    lines=[title, "MODELWATCH · ELECTRICITY MODEL EVALUATION", ""]
+    lines.extend(details)
+    lines += ["", "AVERAGE RESULTS BY STRATEGY", "Strategy | MAE (kW) | RMSE (kW) | MAE vs never (%) | Tries/run | Kept/run | Rejected/run | Alert delay (days)"]
+    lines += [" | ".join(str(x) for x in row) for row in table_rows]
+    lines += ["", "SCOPE", "This evaluation compares three strategies across simulated changes and no-change controls on one electricity meter. Results describe this experiment and do not establish performance on other meters or future real-world changes."]
+    return lines
+
+
+def make_print_html(title, details, headers, rows):
+    table="<table><thead><tr>"+"".join(f"<th>{__import__("html").escape(str(x))}</th>" for x in headers)+"</tr></thead><tbody>"
+    table+="".join("<tr>"+"".join(f"<td>{__import__("html").escape(str(x))}</td>" for x in row)+"</tr>" for row in rows)+"</tbody></table>"
+    return ("<!doctype html><html><head><meta charset='utf-8'><title>"+__import__("html").escape(title)+"</title>"
+            "<style>body{font:14px Arial;color:#172033;max-width:980px;margin:48px auto;padding:0 24px}h1{color:#163761}h2{margin-top:36px}p{line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#edf4fb}button{padding:10px 18px}@media print{button{display:none}body{margin:16mm auto}}</style>"
+            "</head><body><button onclick='window.print()'>Print report</button><h1>"+__import__("html").escape(title)+"</h1><p>MODELWATCH · ELECTRICITY MODEL EVALUATION</p>"
+            +"".join(f"<p>{__import__("html").escape(str(d))}</p>" for d in details)+"<h2>Average results by strategy</h2>"+table
+            +"<h2>Scope</h2><p>This evaluation compares three strategies across simulated changes and no-change controls on one electricity meter. Results describe this experiment and do not establish performance on other meters or future real-world changes.</p></body></html>")
+
+
+def make_report_pdf(lines):
+    pages=[]
+    for line in lines:
+        wrapped=textwrap.wrap(str(line), 92, replace_whitespace=False, drop_whitespace=True) or [""]
+        pages.extend(wrapped)
+    chunks=[pages[i:i+48] for i in range(0,len(pages),48)] or [[]]
+    objects=[]
+    def add(obj):
+        objects.append(obj if isinstance(obj, bytes) else obj.encode("latin-1", "replace"))
+        return len(objects)
+    catalog=add(""); pages_obj=add(""); font=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    kids=[]
+    for page in chunks:
+        content=[]
+        for i,line in enumerate(page):
+            safe=line.replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
+            size=16 if i==0 and not kids else 9.5
+            y=790-i*15
+            content.append(f"BT /F1 {size} Tf 48 {y} Td ({safe}) Tj ET")
+        stream="\n".join(content).encode("latin-1","replace")
+        stream_id=add(f"<< /Length {len(stream)} >>\nstream\n".encode()+stream+b"\nendstream")
+        page_id=add(f"<< /Type /Page /Parent {pages_obj} 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 {font} 0 R >> >> /Contents {stream_id} 0 R >>")
+        kids.append(f"{page_id} 0 R")
+    objects[catalog-1]=f"<< /Type /Catalog /Pages {pages_obj} 0 R >>".encode()
+    objects[pages_obj-1]=f"<< /Type /Pages /Kids [{" ".join(kids)}] /Count {len(kids)} >>".encode()
+    out=bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"); offsets=[0]
+    for i,obj in enumerate(objects,1):
+        offsets.append(len(out));out.extend(f"{i} 0 obj\n".encode()+obj+b"\nendobj\n")
+    xref=len(out);out.extend(f"xref\n0 {len(objects)+1}\n0000000000 65535 f \n".encode())
+    for off in offsets[1:]:out.extend(f"{off:010d} 00000 n \n".encode())
+    out.extend(f"trailer\n<< /Size {len(objects)+1} /Root {catalog} 0 R >>\nstartxref\n{xref}\n%%EOF".encode())
+    return bytes(out)
+
+
+def make_report_docx(title, details, headers, rows):
+    def para(text, style=None):
+        st= f' w:val="{style}"' if style else ""
+        return f'<w:p><w:pPr>{"<w:pStyle"+st+"/>" if style else ""}</w:pPr><w:r><w:t xml:space="preserve">{__import__("html").escape(str(text))}</w:t></w:r></w:p>'
+    def cell(text, bold=False):
+        b='<w:b/>' if bold else ''
+        return f'<w:tc><w:tcPr><w:tcW w:w="2200" w:type="dxa"/></w:tcPr><w:p><w:r><w:rPr>{b}</w:rPr><w:t>{__import__("html").escape(str(text))}</w:t></w:r></w:p></w:tc>'
+    tbl='<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>'
+    tbl+='<w:tr>'+''.join(cell(x,True) for x in headers)+'</w:tr>'
+    for row in rows:tbl+='<w:tr>'+''.join(cell(x) for x in row)+'</w:tr>'
+    tbl+='</w:tbl>'
+    body=para(title,'Title')+para('MODELWATCH · ELECTRICITY MODEL EVALUATION','Subtitle')+''.join(para(x) for x in details)+para('Average results by strategy','Heading1')+tbl+para('Scope','Heading1')+para('This evaluation compares three strategies across simulated changes and no-change controls on one electricity meter. Results describe this experiment and do not establish performance on other meters or future real-world changes.')
+    document=f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1200" w:right="1000" w:bottom="1200" w:left="1000"/></w:sectPr></w:body></w:document>'
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+        z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+        z.writestr('word/document.xml',document)
+    return out.getvalue()
+
+
 # ------------------------------------------------------------------ loading
 @st.cache_data
 def load(run):
@@ -704,9 +793,9 @@ with st.sidebar:
     _fx_html = (FX_JS.replace("__OPTS__", json.dumps({"fx": fx_on, "sound": sound_on}))
                 .replace("__SOUND_URL__", json.dumps(sound_url)))
     try:
-        st.html(_fx_html, unsafe_allow_javascript=True)      # newer Streamlit: runs in the page itself
+        st.html(_fx_html, unsafe_allow_javascript=True)
     except TypeError:
-        components.html(_fx_html, height=0)                  # older Streamlit
+        components.html(_fx_html, height=0)
 
 try:
     cfg, pred, daily, events, summary, versions = load(run)
@@ -964,6 +1053,48 @@ elif page == "Results":
             note("The evaluation uses simulated changes on one electricity meter. It compares the three policies over "
                  "12 planned scenario runs. These results describe this experiment; they do not prove performance "
                  "on other meters or on future real-world changes.")
+
+        # Final report exports
+        report_agg = all_results.groupby("policy", as_index=False).agg(
+            MAE=("MAE", "mean"), RMSE=("RMSE", "mean"), change_vs_never=("MAE_vs_none_pct", "mean"),
+            retrain_attempts=("attempts", "mean"), kept=("promoted", "mean"), rejected=("rejected", "mean"),
+            detection_days=("detection_delay_days", "mean"))
+        report_agg["policy"] = pd.Categorical(report_agg["policy"], POLICIES)
+        report_agg = report_agg.sort_values("policy")
+        report_rows=[]
+        for _, row in report_agg.iterrows():
+            report_rows.append([NICE[str(row["policy"])], f'{row["MAE"]:.2f}', f'{row["RMSE"]:.2f}',
+                f'{row["change_vs_never"]:.2f}', f'{row["retrain_attempts"]:.2f}', f'{row["kept"]:.2f}',
+                f'{row["rejected"]:.2f}', "-" if pd.isna(row["detection_days"]) else f'{row["detection_days"]:.2f}'])
+        details=[f"Generated: {pd.Timestamp.now():%d %B %Y}",f"Evaluation runs: {run_count}",
+                 f"Window per run: {eval_log.get('days_per_run', 28)} days",
+                 f"Start dates: {len(starts)}",f"Most lowest-error wins: {NICE[winner]} ({win_counts.get(winner,0)} of {run_count})"]
+        headers=["Strategy","MAE kW","RMSE kW","MAE vs never %","Tries/run","Kept/run","Rejected/run","Alert delay"]
+        report_title="ModelWatch evaluation report"
+        report_text=report_lines(report_title,details,[[*row] for row in report_rows])
+        report_docx=make_report_docx(report_title,details,headers,report_rows)
+        report_pdf=make_report_pdf(report_text)
+        with card("report_export"):
+            label("Save final report")
+            note("Create a polished report from this evaluation, then save it as PDF or Word, or print a copy.")
+            chosen=st.selectbox("Report format",["PDF","Word document (.docx)","Print"],label_visibility="collapsed",key="report_format")
+            if st.button("Create report",type="primary",key="create_final_report"):
+                st.session_state["mw_report_ready"]=chosen
+            ready=st.session_state.get("mw_report_ready")
+            if ready:
+                st.markdown('<div class="mw-doc-build"><div class="mw-doc-icon"><i></i><i></i><i></i></div><div><b>Report assembled</b><span>Results, comparison table and study scope are ready.</span></div><div class="mw-doc-progress"><i></i></div></div>',unsafe_allow_html=True)
+                if ready=="PDF":
+                    st.download_button("Save PDF report",report_pdf,file_name="modelwatch_evaluation_report.pdf",mime="application/pdf",key="download_report_pdf")
+                elif ready=="Word document (.docx)":
+                    st.download_button("Save Word report",report_docx,file_name="modelwatch_evaluation_report.docx",mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",key="download_report_docx")
+                else:
+                    print_html=make_print_html(report_title,details,headers,report_rows)
+                    print_html=print_html.replace("</body>","<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));</script></body>")
+                    print_url="data:text/html;base64,"+base64.b64encode(print_html.encode("utf-8")).decode("ascii")
+                    st.markdown(f'<a class="mw-print-link" href="{print_url}" target="_blank" rel="noopener">Open report and print</a>',unsafe_allow_html=True)
+                    st.download_button("Save print-ready HTML copy",print_html,file_name="modelwatch_evaluation_report.html",mime="text/html",key="download_report_print")
+
+    report_panel()
 
 elif page == "Forecast":
     st.markdown(f'<div class="ptitle">Forecast</div><div class="psub">Real readings against what the model '

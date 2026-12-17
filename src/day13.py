@@ -113,6 +113,10 @@ ROLES = {
     "day14.py": "Final validation and limitations register",
     "official_auth.py": "Dashboard login: password check",
     "setup_official_login.py": "One-time setup of the private login",
+    "login_view.py": "Animated login screen (display only)",
+    "report.py": "Builds the final report: PDF, Word, printable page",
+    "report_ui.py": "Final report panel on the Results page",
+    "apply_ui_update.py": "One-time helper that adds the new login and report panel",
     "dashboard.py": "Dashboard (display only)",
 }
 FORBIDDEN = {                      # layer rules: file -> imports it must NOT use
@@ -121,6 +125,7 @@ FORBIDDEN = {                      # layer rules: file -> imports it must NOT us
     "records.py": {"streamlit", "plotly", "matplotlib", "sklearn"},
     "drift.py": {"streamlit", "plotly", "matplotlib", "sklearn"},
     "checks.py": {"streamlit", "plotly", "matplotlib", "sklearn"},
+    "report.py": {"streamlit", "plotly", "sklearn", "login_view", "report_ui"},   # the builder has no screen code
 }
 STD = set(sys.stdlib_module_names)
 files = sorted(p for p in SRC.glob("*.py"))
@@ -302,6 +307,8 @@ The dashboard has a private showcase login. First time only, create your login (
 ```
 python src/setup_official_login.py
 ```
+
+The login screen is animated (3D scene, no sound). The Results page has a **Final report** panel that saves the results as a PDF, a Word file, or prints them (`src/report.py` builds it; it needs `python-docx` and `reportlab`, both in `requirements.txt`).
 
 Put the unzipped dataset file at `data/raw/LD2011_2014.txt` (download from the UCI page above). Then run the steps in order:
 
