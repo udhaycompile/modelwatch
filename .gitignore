@@ -8,3 +8,5 @@ models/
 __pycache__/
 *.py[cod]
 .streamlit/secrets.toml
+src/*.bak
+src/*.before_ui_update
