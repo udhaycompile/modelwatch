@@ -1,5 +1,5 @@
 test,run1,run2,run3,median_s,max_s,limit_s,passed
-load and profile MT_250 from the raw file,0.25,0.24,0.25,0.25,0.25,180,True
-"one model fit, first model (4,704 rows)",0.18,0.15,0.15,0.15,0.18,60,True
-"one model fit, biggest retrain in the experiments (85,439 rows)",2.63,2.67,2.66,2.66,2.67,60,True
-dashboard first load (after results exist),0.37,0.31,0.31,0.31,0.37,10,True
+load and profile MT_250 from the raw file,0.25,0.24,0.24,0.24,0.25,180,True
+"one model fit, first model (4,704 rows)",0.17,0.15,0.15,0.15,0.17,60,True
+"one model fit, biggest retrain in the experiments (85,439 rows)",2.47,2.52,2.6,2.52,2.6,60,True
+dashboard first load (after results exist),0.44,0.44,0.44,0.44,0.44,10,True

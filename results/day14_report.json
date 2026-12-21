@@ -1,7 +1,7 @@
 {
-  "finished_at": "2026-12-16T15:55:57",
-  "passed": 20,
-  "total": 20,
+  "finished_at": "2026-12-19T10:19:57",
+  "passed": 21,
+  "total": 21,
   "all_13_acceptance_criteria_pass": true,
   "checks": [
     {
@@ -23,14 +23,14 @@
       "requirement": "python src/day12.py: bad-file tests, timings, dashboard on every run, raw-data fingerprint",
       "evidence": "src/day12.py",
       "passed": true,
-      "detail": "22s"
+      "detail": "30s"
     },
     {
       "id": "RERUN",
       "requirement": "python src/day13.py: runs rebuilt from saved settings, code and dependency review, documents",
       "evidence": "src/day13.py",
       "passed": true,
-      "detail": "17s"
+      "detail": "16s"
     },
     {
       "id": "LIVE",
@@ -114,7 +114,7 @@
       "requirement": "Three timing runs recorded and checked against the targets",
       "evidence": "results/timings.csv",
       "passed": true,
-      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.7s/60s; dashboard first load 0.4s/10s"
+      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.6s/60s; dashboard first load 0.4s/10s"
     },
     {
       "id": "AC-12",
@@ -138,11 +138,18 @@
       "detail": "password check, blocked visitors, wrong ID/password rejected, secrets file ignored by Git"
     },
     {
+      "id": "REP",
+      "requirement": "Final report (PDF, Word, print) builds from the saved results and matches them",
+      "evidence": "day12 REP-1 to REP-6",
+      "passed": true,
+      "detail": "PDF and Word open, numbers match the result files, print page is self-contained, missing results stop clearly"
+    },
+    {
       "id": "DOC",
       "requirement": "docs/FINAL_VALIDATION.md and docs/KNOWN_LIMITATIONS.md written",
       "evidence": "docs/",
       "passed": true,
-      "detail": "13 limitations listed"
+      "detail": "14 limitations listed"
     }
   ]
 }

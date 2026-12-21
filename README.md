@@ -59,6 +59,8 @@ The dashboard has a private showcase login. First time only, create your login (
 python src/setup_official_login.py
 ```
 
+The login screen is animated (3D scene, no sound). The Results page has a **Final report** panel that saves the results as a PDF, a Word file, or prints them (`src/report.py` builds it; it needs `python-docx` and `reportlab`, both in `requirements.txt`).
+
 Put the unzipped dataset file at `data/raw/LD2011_2014.txt` (download from the UCI page above). Then run the steps in order:
 
 ```
@@ -78,11 +80,11 @@ Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 ## Checks
 
 - `python src/day8.py`: promotion rule, cooldown, expanding window, rerun test.
-- `python src/day12.py`: bad-file tests, dashboard on every run, timings, raw-file fingerprint (30 of 30 checks passed on the last run).
+- `python src/day12.py`: bad-file tests, dashboard on every run, timings, raw-file fingerprint (36 of 36 checks passed on the last run).
 - `python src/day14.py`: final validation of all 13 acceptance criteria, plus a live start of the dashboard.
 - `python src/day13.py`: rebuilds runs from their saved settings and compares, reviews the code structure and dependencies.
 
-Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.7s (limit 60s); dashboard first load (after results exist): 0.3s (limit 10s).
+Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.5s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
 
 ## Folders
 

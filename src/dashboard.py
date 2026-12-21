@@ -47,14 +47,15 @@ html, body {
 }
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], header[data-testid="stHeader"] { background: transparent !important; position:relative; z-index:2; }
 header[data-testid="stHeader"] { background: transparent; }
+body { background: transparent !important; }
 [data-testid="stDecoration"], footer { display: none !important; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1380px; }
 section[data-testid="stSidebar"] { background: rgba(255,255,255,.03); border-right: 1px solid rgba(255,255,255,.08); }
 section[data-testid="stSidebar"] > div { background: transparent; }
 
 div[class*="st-key-card"] {
-  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
-  border-radius: 14px; padding: 18px 20px; backdrop-filter: blur(14px);
+  background: rgba(24,32,54,.62); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 14px; padding: 18px 20px;
   box-shadow: 0 8px 30px rgba(0,0,0,.25);
 }
 .lab { font-size: 12px; color: #8A97B1; letter-spacing: .05em; text-transform: uppercase; font-weight: 500; }
@@ -146,7 +147,7 @@ label[data-baseweb="checkbox"]:hover { filter: drop-shadow(0 0 8px rgba(96,165,2
 @keyframes mwblink { 0%,100% { opacity: 1; box-shadow: 0 0 16px 3px rgba(248,113,113,.75); } 50% { opacity: .35; box-shadow: 0 0 0 0 rgba(248,113,113,0); } }
 .riskbox .big { color: #FECACA; text-shadow: 0 0 16px rgba(248,113,113,.7); animation: mwtext 1s ease-in-out infinite; }
 @keyframes mwtext { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
-div[class*="st-key-card"].mw-danger { border-color: rgba(248,113,113,.7); animation: mwrise .55s ease backwards, mwdanger 1.2s ease-in-out infinite; }
+div[class*="st-key-card"].mw-danger { border-color: rgba(248,113,113,.7); animation: mwrise .55s ease backwards; box-shadow: 0 8px 30px rgba(0,0,0,.25), 0 0 28px 2px rgba(248,113,113,.38); }
 @keyframes mwdanger {
   0%,100% { box-shadow: 0 8px 30px rgba(0,0,0,.25), 0 0 0 0 rgba(248,113,113,0); }
   50% { box-shadow: 0 8px 30px rgba(0,0,0,.25), 0 0 34px 2px rgba(248,113,113,.45); } }
@@ -297,7 +298,7 @@ FX_JS = """
     for (let i = 0; i < 55; i++) sparkles.push({x: rnd(0, W), y: rnd(0, H), vy: rnd(3, 10), ph: rnd(0, 6.28), sp: rnd(0.8, 2.2), sz: rnd(0.8, 2.0)});
   }
   function fit() {
-    S = Math.min(P.devicePixelRatio || 1, 1.5); W = P.innerWidth; H = P.innerHeight;
+    S = 1; W = P.innerWidth; H = P.innerHeight;
     [bgc, fgc, smc].forEach(c => { c.width = W * S; c.height = H * S; });
     bg.setTransform(S, 0, 0, S, 0, 0); fg.setTransform(S, 0, 0, S, 0, 0); sm.setTransform(S, 0, 0, S, 0, 0);
     buildScene();
@@ -477,6 +478,7 @@ FX_JS = """
 
   /* ---------------- sound: user's bolt audio ---------------- */
   let boltAudio = null;
+  let ac = null;                                         // old rumble sound is off; keeps thunder() from crashing
   function zap() {
     if (!P.__mw.opts.sound || !SOUND_URL) return;
     try {
@@ -522,6 +524,7 @@ FX_JS = """
       }
     }
     zap();
+    thunder(0.25);
   }
   function spark() {                                    // tiny spark on a random card edge
     if (!P.__mw.opts.fx || reduce || D.hidden) return;
@@ -557,7 +560,10 @@ FX_JS = """
   D.documentElement.addEventListener('mouseleave', function () { if (tiltEl) { tiltEl.style.transform = ''; tiltEl = null; } });
 
   P.__mw = {opts: opts, spark: spark, shock: shock, zap: zap, strike: strike, thunder: thunder, px: 0, py: 0};
-  D.addEventListener('pointerdown', function (e) { shock(e.clientX, e.clientY, e.target); }, true);
+  D.addEventListener('pointerdown', function (e) {
+    try { if (!ac) ac = new (P.AudioContext || P.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (err) {}
+    shock(e.clientX, e.clientY, e.target);
+  }, true);
   (function loop() { spark(); setTimeout(loop, 3500 + Math.random() * 5000); })();
 })();
 </script>

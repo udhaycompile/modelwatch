@@ -250,16 +250,10 @@ function onMove(e){
   if (x === undefined && e.touches && e.touches[0]) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
   if (x === undefined) return;
   tpx = x; tpy = y; tmx = (x / w - 0.5) * 2; tmy = (y / h - 0.5) * 2; moved = true;
-  if (reduce) return;
-  var dx = x - lx, dy = y - ly, dist = Math.sqrt(dx*dx + dy*dy); lx = x; ly = y;
-  var n = Math.min(4, 1 + (dist / 16 | 0));
-  for (var i = 0; i < n; i++) spark(x + rnd(-7, 7), y + rnd(-7, 7), rnd(-40, 40) + dx * 1.2, rnd(-60, 20) + dy * 1.2, rnd(0.6, 1.3), rnd(3, 8), KEYS[(Math.random() * KEYS.length) | 0]);
 }
 function onDown(e){
   var x = e.clientX, y = e.clientY; if (x === undefined) return;
   ripples.push({ x: x, y: y, t: performance.now() });
-  if (!reduce) for (var i = 0; i < 22; i++){ var a = Math.random() * 6.283, v = rnd(60, 260);
-    spark(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(0.5, 1.1), rnd(3, 7), KEYS[(Math.random() * KEYS.length) | 0]); }
 }
 W.addEventListener('pointermove', onMove, { passive: true });
 W.addEventListener('pointerdown', onDown, { passive: true });
@@ -361,7 +355,7 @@ function frame(now){
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
   // ambient sparkles from the model
-  if (!reduce && Math.random() < 0.3){ var nn = nodes[(Math.random() * nodes.length) | 0]; if (nn.sc) spark(nn.sc[0] + rnd(-6, 6), nn.sc[1] + rnd(-6, 6), rnd(-14, 14), rnd(-26, -6), rnd(0.8, 1.6), rnd(2, 5), nn.L === 3 ? 'a' : 'c'); }
+  if (!reduce && Math.random() < 0.03){ var nn = nodes[(Math.random() * nodes.length) | 0]; if (nn.sc) spark(nn.sc[0] + rnd(-6, 6), nn.sc[1] + rnd(-6, 6), rnd(-14, 14), rnd(-26, -6), rnd(0.8, 1.6), rnd(2, 5), nn.L === 3 ? 'a' : 'c'); }
 
   // front layer: sparkles, ripples, small cursor glow
   fx.clearRect(0, 0, w, h); fx.globalCompositeOperation = 'lighter';
@@ -378,7 +372,7 @@ function frame(now){
     fx.globalAlpha = (1 - ag) * 0.8; fx.strokeStyle = '#7cc8ff'; fx.lineWidth = 2;
     fx.beginPath(); fx.arc(ripples[i].x, ripples[i].y, ag * 190, 0, 6.2832); fx.stroke();
   }
-  if (moved){ glow(fx, 'c', px, py, 62, 0.2); glow(fx, 'w', px, py, 18, 0.3); }
+  if (moved){ glow(fx, 'c', px, py, 62, 0.16); }
   fx.globalAlpha = 1;
 
   // 3D floating dashboard panels
@@ -400,6 +394,7 @@ function frame(now){
 function stop(){
   alive = false; try { W.cancelAnimationFrame(raf); } catch (e) {}
   clearInterval(poll);
+  pwEv.forEach(function(n){ D.removeEventListener(n, blockPw, true); }); D.removeEventListener('keydown', blockKeys, true);
   W.removeEventListener('pointermove', onMove); W.removeEventListener('pointerdown', onDown); W.removeEventListener('resize', resize);
   [cv, fv, layer].forEach(function(n){ if (n && n.parentNode) n.parentNode.removeChild(n); });
   if (W.__mwLogin && W.__mwLogin.stop === stop) delete W.__mwLogin;
@@ -412,6 +407,12 @@ var poll = setInterval(function(){
   if (absent >= 150) [cv, fv, layer].forEach(function(n){ n.style.opacity = 0; });
   if (absent >= 900) stop();
 }, 150);
+// password box: typing only (no paste, copy, cut, drop or right-click menu)
+function blockPw(e){ var t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'password'){ e.preventDefault(); e.stopPropagation(); } }
+var pwEv = ['paste', 'copy', 'cut', 'drop', 'contextmenu', 'dragstart'];
+pwEv.forEach(function(n){ D.addEventListener(n, blockPw, true); });
+function blockKeys(e){ var t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'password' && (e.ctrlKey || e.metaKey) && 'vcxVCX'.indexOf(e.key) >= 0 && e.key.length === 1){ e.preventDefault(); e.stopPropagation(); } }
+D.addEventListener('keydown', blockKeys, true);
 W.__mwLogin = { stop: stop };
 resize(); card = D.querySelector('.st-key-login_card');
 if (reduce){ frame(performance.now()); W.addEventListener('resize', function(){ frame(performance.now()); }); }

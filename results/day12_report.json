@@ -1,7 +1,7 @@
 {
-  "finished_at": "2026-12-16T15:55:37",
-  "passed": 30,
-  "total": 30,
+  "finished_at": "2026-12-19T10:19:38",
+  "passed": 36,
+  "total": 36,
   "raw_sha256": "d51565f2cb5a6b768d06ba1bbd3c084c6e2f3aab07f00c6f2dcb80e90175124b",
   "quick_mode": false,
   "tests": [
@@ -15,13 +15,13 @@
       "id": "NEG-01",
       "test": "file does not exist",
       "passed": true,
-      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/nope.csv. Run the "
+      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_a_rjjb2k/nope.csv. Run the "
     },
     {
       "id": "NEG-02",
       "test": "empty file",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/empty.csv is empty"
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_a_rjjb2k/empty.csv is empty"
     },
     {
       "id": "NEG-03",
@@ -33,7 +33,7 @@
       "id": "NEG-04",
       "test": "required column missing",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_6c1osmsg/col.csv has no column 'power_kw' ("
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_a_rjjb2k/col.csv has no column 'power_kw' ("
     },
     {
       "id": "NEG-05",
@@ -150,6 +150,42 @@
       "detail": "same fingerprint"
     },
     {
+      "id": "REP-1",
+      "test": "report PDF is a real PDF with several pages",
+      "passed": true,
+      "detail": "121 KB, 4 pages"
+    },
+    {
+      "id": "REP-2",
+      "test": "report Word file opens and has the sections, tables and charts",
+      "passed": true,
+      "detail": "4 tables, 2 charts"
+    },
+    {
+      "id": "REP-3",
+      "test": "numbers in the report match the saved result files",
+      "passed": true,
+      "detail": "12 numbers checked"
+    },
+    {
+      "id": "REP-4",
+      "test": "print page is one self-contained file (no internet needed) and prints only when asked",
+      "passed": true,
+      "detail": "external links: 0"
+    },
+    {
+      "id": "REP-5",
+      "test": "report on missing results stops with a clear message",
+      "passed": true,
+      "detail": "missing result files: final_findings.json, final_by_scenario.csv, final_drift_co"
+    },
+    {
+      "id": "REP-6",
+      "test": "Results page shows the Final report panel and the button builds the files",
+      "passed": true,
+      "detail": "{'panel_shown': True, 'built': True, 'error_shown': 0}"
+    },
+    {
       "id": "TIME",
       "test": "load and profile MT_250 from the raw file: median 0.2s, max 0.2s, limit 180s",
       "passed": true,
@@ -163,13 +199,13 @@
     },
     {
       "id": "TIME",
-      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.7s, max 2.7s, limit 60s",
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.5s, max 2.6s, limit 60s",
       "passed": true,
       "detail": ""
     },
     {
       "id": "TIME",
-      "test": "dashboard first load: median 0.3s, max 0.4s, limit 10s",
+      "test": "dashboard first load: median 0.4s, max 0.4s, limit 10s",
       "passed": true,
       "detail": ""
     },
@@ -191,39 +227,39 @@
       "test": "load and profile MT_250 from the raw file",
       "run1": 0.25,
       "run2": 0.24,
-      "run3": 0.25,
-      "median_s": 0.25,
+      "run3": 0.24,
+      "median_s": 0.24,
       "max_s": 0.25,
       "limit_s": 180,
       "passed": true
     },
     {
       "test": "one model fit, first model (4,704 rows)",
-      "run1": 0.18,
+      "run1": 0.17,
       "run2": 0.15,
       "run3": 0.15,
       "median_s": 0.15,
-      "max_s": 0.18,
+      "max_s": 0.17,
       "limit_s": 60,
       "passed": true
     },
     {
       "test": "one model fit, biggest retrain in the experiments (85,439 rows)",
-      "run1": 2.63,
-      "run2": 2.67,
-      "run3": 2.66,
-      "median_s": 2.66,
-      "max_s": 2.67,
+      "run1": 2.47,
+      "run2": 2.52,
+      "run3": 2.6,
+      "median_s": 2.52,
+      "max_s": 2.6,
       "limit_s": 60,
       "passed": true
     },
     {
       "test": "dashboard first load (after results exist)",
-      "run1": 0.37,
-      "run2": 0.31,
-      "run3": 0.31,
-      "median_s": 0.31,
-      "max_s": 0.37,
+      "run1": 0.44,
+      "run2": 0.44,
+      "run3": 0.44,
+      "median_s": 0.44,
+      "max_s": 0.44,
       "limit_s": 10,
       "passed": true
     }
