@@ -117,4 +117,4 @@ Code: add a license of your choice before publishing it (for example MIT). Data:
 
 ## Ownership
 
-MODELWATCH is a deployed project done by *Udhayabala C K*and *Rohith S* of B.E Computer Science and Engineering at PSNA College of Engineering and Technology, using AI-assisted development (claude code) .
+MODELWATCH is a deployed project done by *Udhayabala C K* and *Rohith S* of B.E Computer Science and Engineering at PSNA College of Engineering and Technology, using AI-assisted development (claude code) .
