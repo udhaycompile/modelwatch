@@ -247,7 +247,7 @@ def signed_in(at):
     return bool(at.session_state["official_authenticated"]) if "official_authenticated" in at.session_state else False
 def submit(at, uid, pw):
     ti = list(at.text_input)
-    pw_i = next(i for i, t in enumerate(ti) if t.proto.type == 1)
+    pw_i = next(i for i, t in enumerate(ti) if t.proto.type == 1 or t.label == "Password")
     id_i = next(i for i in range(len(ti)) if i != pw_i)
     ti[id_i].input(uid)
     ti[pw_i].input(pw)

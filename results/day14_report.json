@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-21T15:42:37",
+  "finished_at": "2026-12-21T19:19:50",
   "passed": 21,
   "total": 21,
   "all_13_acceptance_criteria_pass": true,
@@ -114,7 +114,7 @@
       "requirement": "Three timing runs recorded and checked against the targets",
       "evidence": "results/timings.csv",
       "passed": true,
-      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.6s/60s; dashboard first load 0.5s/10s"
+      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.6s/60s; dashboard first load 0.4s/10s"
     },
     {
       "id": "AC-12",

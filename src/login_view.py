@@ -57,7 +57,7 @@ body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-test
 .st-key-login_card [data-testid="stTextInputRootElement"],.st-key-login_card [data-baseweb="input"],.st-key-login_card [data-baseweb="base-input"]{background:rgba(6,12,30,.78) !important;border-radius:12px !important}
 .st-key-login_card [data-testid="stTextInputRootElement"]{border:1px solid rgba(96,165,250,.32) !important;transition:border-color .2s,box-shadow .2s}
 .st-key-login_card [data-testid="stTextInputRootElement"] button{color:#9db8e6 !important;background:transparent !important}
-.st-key-login_card input[data-mwl-pw]{-webkit-text-security:disc;text-security:disc}
+.st-key-login_card input[aria-label="Password"],.st-key-login_card input[data-mwl-pw]{-webkit-text-security:disc;text-security:disc}
 .st-key-login_card[data-mwl-textpw] [data-testid="stTextInputRootElement"] button{display:none !important}
 .st-key-login_card [data-testid="stTextInputRootElement"]:focus-within{border-color:#38bdf8 !important;box-shadow:0 0 0 3px rgba(56,189,248,.18),0 0 26px rgba(56,189,248,.32) !important}
 .st-key-login_card input{color:#eaf3ff !important;caret-color:#38bdf8;-webkit-text-fill-color:#eaf3ff}
@@ -401,8 +401,8 @@ function stop(){
   [cv, fv, layer].forEach(function(n){ if (n && n.parentNode) n.parentNode.removeChild(n); });
   if (W.__mwLogin && W.__mwLogin.stop === stop) delete W.__mwLogin;
 }
-// keep the browser's password manager (suggest / save / fill) away from the password box:
-// show dots with CSS instead of a "password" type, which the browser only offers help for
+// the password box is a plain text box that shows dots (CSS), so the browser's password manager
+// (suggest / save / fill) never sees a "password" field. Only very old browsers get a normal one.
 var textSec = false; try { textSec = !!(W.CSS && W.CSS.supports && (W.CSS.supports('-webkit-text-security', 'disc') || W.CSS.supports('text-security', 'disc'))); } catch (e) {}
 function hidePw(c){
   var inputs = c.querySelectorAll('input');
@@ -411,7 +411,7 @@ function hidePw(c){
     el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', 'true'); el.setAttribute('data-form-type', 'other');
     if ((el.getAttribute('aria-label') || '') === 'Password'){
       el.setAttribute('data-mwl-pw', '1');
-      if (textSec && el.type !== 'text'){ el.type = 'text'; c.setAttribute('data-mwl-textpw', '1'); }
+      if (!textSec && el.type !== 'password'){ el.type = 'password'; }   // old browsers: normal password box
     }
   }
 }
@@ -425,7 +425,7 @@ var poll = setInterval(function(){
   if (absent >= 900) stop();
 }, 150);
 // password box: typing only (no paste, copy, cut, drop or right-click menu)
-function isPw(t){ return !!t && t.tagName === 'INPUT' && (t.type === 'password' || t.hasAttribute('data-mwl-pw')); }
+function isPw(t){ return !!t && t.tagName === 'INPUT' && (t.type === 'password' || t.hasAttribute('data-mwl-pw') || t.getAttribute('aria-label') === 'Password'); }
 function blockPw(e){ if (isPw(e.target)){ e.preventDefault(); e.stopPropagation(); } }
 var pwEv = ['paste', 'copy', 'cut', 'drop', 'contextmenu', 'dragstart'];
 pwEv.forEach(function(n){ D.addEventListener(n, blockPw, true); });
@@ -470,7 +470,7 @@ def animated_login(check_login):
             form = st.form("official_login_form")
         with form:
             login_id = st.text_input("Login ID", placeholder="Your ID")
-            password = st.text_input("Password", type="password", placeholder="Your password")
+            password = st.text_input("Password", placeholder="Your password")
             try:
                 submitted = st.form_submit_button("Sign in securely", type="primary", width="stretch")
             except TypeError:
