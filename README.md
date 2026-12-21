@@ -84,7 +84,7 @@ Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 - `python src/day14.py`: final validation of all 13 acceptance criteria, plus a live start of the dashboard.
 - `python src/day13.py`: rebuilds runs from their saved settings and compares, reviews the code structure and dependencies.
 
-Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.6s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
+Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.6s (limit 60s); dashboard first load (after results exist): 0.5s (limit 10s).
 
 ## Folders
 
@@ -114,7 +114,3 @@ Full register: `docs/KNOWN_LIMITATIONS.md`. Acceptance results (AC-01 to AC-13):
 ## License and data
 
 Code: add a license of your choice before publishing it (for example MIT). Data: UCI Electricity Load Diagrams 2011-2014, CC BY 4.0, DOI 10.24432/C58C86.
-
-## Ownership profile
-
-MODELWATCH is a deployed project done by *Udhayabala C K* and *Rohith S* of B.E Computer Science and Engineering at PSNA College of Engineering and Technology, using AI-assisted development (claude code) .

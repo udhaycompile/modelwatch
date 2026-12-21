@@ -57,6 +57,8 @@ body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-test
 .st-key-login_card [data-testid="stTextInputRootElement"],.st-key-login_card [data-baseweb="input"],.st-key-login_card [data-baseweb="base-input"]{background:rgba(6,12,30,.78) !important;border-radius:12px !important}
 .st-key-login_card [data-testid="stTextInputRootElement"]{border:1px solid rgba(96,165,250,.32) !important;transition:border-color .2s,box-shadow .2s}
 .st-key-login_card [data-testid="stTextInputRootElement"] button{color:#9db8e6 !important;background:transparent !important}
+.st-key-login_card input[data-mwl-pw]{-webkit-text-security:disc;text-security:disc}
+.st-key-login_card[data-mwl-textpw] [data-testid="stTextInputRootElement"] button{display:none !important}
 .st-key-login_card [data-testid="stTextInputRootElement"]:focus-within{border-color:#38bdf8 !important;box-shadow:0 0 0 3px rgba(56,189,248,.18),0 0 26px rgba(56,189,248,.32) !important}
 .st-key-login_card input{color:#eaf3ff !important;caret-color:#38bdf8;-webkit-text-fill-color:#eaf3ff}
 .st-key-login_card input::placeholder{color:#5f7aa8 !important;-webkit-text-fill-color:#5f7aa8}
@@ -368,7 +370,7 @@ function frame(now){
     fx.beginPath(); fx.moveTo(s.x - sz * 1.5, s.y); fx.lineTo(s.x + sz * 1.5, s.y); fx.moveTo(s.x, s.y - sz * 1.5); fx.lineTo(s.x, s.y + sz * 1.5); fx.stroke();
   }
   for (i = ripples.length - 1; i >= 0; i--){
-    var ag = (now - ripples[i].t) / 900; if (ag >= 1) { ripples.splice(i, 1); continue; }
+    var ag = Math.max(0, (now - ripples[i].t) / 900); if (ag >= 1) { ripples.splice(i, 1); continue; }
     fx.globalAlpha = (1 - ag) * 0.8; fx.strokeStyle = '#7cc8ff'; fx.lineWidth = 2;
     fx.beginPath(); fx.arc(ripples[i].x, ripples[i].y, ag * 190, 0, 6.2832); fx.stroke();
   }
@@ -399,19 +401,35 @@ function stop(){
   [cv, fv, layer].forEach(function(n){ if (n && n.parentNode) n.parentNode.removeChild(n); });
   if (W.__mwLogin && W.__mwLogin.stop === stop) delete W.__mwLogin;
 }
+// keep the browser's password manager (suggest / save / fill) away from the password box:
+// show dots with CSS instead of a "password" type, which the browser only offers help for
+var textSec = false; try { textSec = !!(W.CSS && W.CSS.supports && (W.CSS.supports('-webkit-text-security', 'disc') || W.CSS.supports('text-security', 'disc'))); } catch (e) {}
+function hidePw(c){
+  var inputs = c.querySelectorAll('input');
+  for (var i = 0; i < inputs.length; i++){
+    var el = inputs[i];
+    el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', 'true'); el.setAttribute('data-form-type', 'other');
+    if ((el.getAttribute('aria-label') || '') === 'Password'){
+      el.setAttribute('data-mwl-pw', '1');
+      if (textSec && el.type !== 'text'){ el.type = 'text'; c.setAttribute('data-mwl-textpw', '1'); }
+    }
+  }
+}
 // when the login card disappears (you signed in), hide and then remove the scene
 var poll = setInterval(function(){
   card = D.querySelector('.st-key-login_card');
+  if (card) hidePw(card);
   if (card){ if (absent){ absent = 0; [cv, fv, layer].forEach(function(n){ n.style.opacity = 1; }); } return; }
   absent += 150;
   if (absent >= 150) [cv, fv, layer].forEach(function(n){ n.style.opacity = 0; });
   if (absent >= 900) stop();
 }, 150);
 // password box: typing only (no paste, copy, cut, drop or right-click menu)
-function blockPw(e){ var t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'password'){ e.preventDefault(); e.stopPropagation(); } }
+function isPw(t){ return !!t && t.tagName === 'INPUT' && (t.type === 'password' || t.hasAttribute('data-mwl-pw')); }
+function blockPw(e){ if (isPw(e.target)){ e.preventDefault(); e.stopPropagation(); } }
 var pwEv = ['paste', 'copy', 'cut', 'drop', 'contextmenu', 'dragstart'];
 pwEv.forEach(function(n){ D.addEventListener(n, blockPw, true); });
-function blockKeys(e){ var t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'password' && (e.ctrlKey || e.metaKey) && 'vcxVCX'.indexOf(e.key) >= 0 && e.key.length === 1){ e.preventDefault(); e.stopPropagation(); } }
+function blockKeys(e){ var t = e.target; if (isPw(t) && (e.ctrlKey || e.metaKey) && 'vcxVCX'.indexOf(e.key) >= 0 && e.key.length === 1){ e.preventDefault(); e.stopPropagation(); } }
 D.addEventListener('keydown', blockKeys, true);
 W.__mwLogin = { stop: stop };
 resize(); card = D.querySelector('.st-key-login_card');
