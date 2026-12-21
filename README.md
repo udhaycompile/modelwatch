@@ -115,6 +115,6 @@ Full register: `docs/KNOWN_LIMITATIONS.md`. Acceptance results (AC-01 to AC-13):
 
 Code: add a license of your choice before publishing it (for example MIT). Data: UCI Electricity Load Diagrams 2011-2014, CC BY 4.0, DOI 10.24432/C58C86.
 
-#Ownership
+## Ownership
 
-MODELWATCH is a deployed project done by Udhayabala C K and Rohith S of B.E Computer Science and Engineering at PSNA College of Engineering and Technology, using AI-assisted development (claude code) .
+MODELWATCH is a deployed project done by *Udhayabala C K*and *Rohith S* of B.E Computer Science and Engineering at PSNA College of Engineering and Technology, using AI-assisted development (claude code) .
