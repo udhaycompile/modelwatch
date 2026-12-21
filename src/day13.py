@@ -119,6 +119,8 @@ ROLES = {
     "fix_effects.py": "One-time helper that fixes the dashboard effects",
     "upgrade_look.py": "One-time helper for the 3D tilt look",
     "fix_cloud.py": "One-time helper that makes the effects work on Streamlit Cloud",
+    "fix_mobile.py": "One-time helper that makes the dashboard fit phones",
+    "fix_layout.py": "One-time helper for less empty space and separate scrolling",
     "upgrade_glass.py": "One-time helper for glass blocks and wires",
     "apply_ui_update.py": "One-time helper that adds the new login and report panel",
     "dashboard.py": "Dashboard (display only)",

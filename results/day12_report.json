@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-21T13:58:28",
+  "finished_at": "2026-12-21T15:28:30",
   "passed": 36,
   "total": 36,
   "raw_sha256": "d51565f2cb5a6b768d06ba1bbd3c084c6e2f3aab07f00c6f2dcb80e90175124b",
@@ -15,13 +15,13 @@
       "id": "NEG-01",
       "test": "file does not exist",
       "passed": true,
-      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_kldjwx75/nope.csv. Run the "
+      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_xn6h324m/nope.csv. Run the "
     },
     {
       "id": "NEG-02",
       "test": "empty file",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_kldjwx75/empty.csv is empty"
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_xn6h324m/empty.csv is empty"
     },
     {
       "id": "NEG-03",
@@ -33,7 +33,7 @@
       "id": "NEG-04",
       "test": "required column missing",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_kldjwx75/col.csv has no column 'power_kw' ("
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_xn6h324m/col.csv has no column 'power_kw' ("
     },
     {
       "id": "NEG-05",
@@ -199,13 +199,13 @@
     },
     {
       "id": "TIME",
-      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.6s, max 2.7s, limit 60s",
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.6s, max 2.6s, limit 60s",
       "passed": true,
       "detail": ""
     },
     {
       "id": "TIME",
-      "test": "dashboard first load: median 0.5s, max 0.5s, limit 10s",
+      "test": "dashboard first load: median 0.4s, max 0.4s, limit 10s",
       "passed": true,
       "detail": ""
     },
@@ -235,31 +235,31 @@
     },
     {
       "test": "one model fit, first model (4,704 rows)",
-      "run1": 0.17,
+      "run1": 0.16,
       "run2": 0.15,
       "run3": 0.15,
       "median_s": 0.15,
-      "max_s": 0.17,
+      "max_s": 0.16,
       "limit_s": 60,
       "passed": true
     },
     {
       "test": "one model fit, biggest retrain in the experiments (85,439 rows)",
-      "run1": 2.62,
-      "run2": 2.59,
-      "run3": 2.7,
-      "median_s": 2.62,
-      "max_s": 2.7,
+      "run1": 2.58,
+      "run2": 2.58,
+      "run3": 2.62,
+      "median_s": 2.58,
+      "max_s": 2.62,
       "limit_s": 60,
       "passed": true
     },
     {
       "test": "dashboard first load (after results exist)",
-      "run1": 0.45,
-      "run2": 0.45,
+      "run1": 0.44,
+      "run2": 0.44,
       "run3": 0.44,
-      "median_s": 0.45,
-      "max_s": 0.45,
+      "median_s": 0.44,
+      "max_s": 0.44,
       "limit_s": 10,
       "passed": true
     }

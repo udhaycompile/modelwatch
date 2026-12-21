@@ -30,7 +30,7 @@ OK, BAD, MUTE, TEXT, SOFT = "#34D399", "#F87171", "#8A97B1", "#E6EBF5", "#A9B4CC
 WEEK = 672
 PAGES = ["Overview", "Results", "Forecast", "Monitoring", "3D view", "Retraining", "Settings"]
 
-st.set_page_config(page_title="ModelWatch", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="ModelWatch", layout="wide", initial_sidebar_state="auto")
 
 CSS = """
 <style>
@@ -153,6 +153,33 @@ div[class*="st-key-card"].mw-danger { border-color: rgba(248,113,113,.7); animat
   50% { box-shadow: 0 8px 30px rgba(0,0,0,.25), 0 0 34px 2px rgba(248,113,113,.45); } }
 .stElementContainer:has(i[data-risk]) { display: none; }
 @media (prefers-reduced-motion: reduce) { .pill.bad, .riskbox .big, .mw-danger { animation: none !important; } }
+/* ---------- mobile layout ---------- */
+@media (max-width: 768px) {
+  .block-container { padding: 3.4rem .85rem 2.5rem !important; max-width: 100% !important; }
+  [data-testid="stMain"] { overflow-x: hidden; }
+  [data-testid="stMain"] h1 { font-size: 1.7rem !important; line-height: 1.2 !important; }
+  [data-testid="stMain"] h2, [data-testid="stMain"] h3 { font-size: 1.2rem !important; }
+  [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .75rem !important; }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 100% !important; flex: 1 1 100% !important; width: 100% !important; }
+  .pill { white-space: nowrap; font-size: 11px; }
+  [data-testid="stPlotlyChart"], [data-testid="stDataFrame"], [data-testid="stTable"], [data-testid="stImage"] { max-width: 100% !important; overflow-x: auto; }
+  [data-testid="stMain"] .stButton > button, [data-testid="stMain"] .stDownloadButton > button { width: 100%; min-height: 44px; }
+  [data-testid="stMain"] p, [data-testid="stMain"] li { overflow-wrap: anywhere; }
+}
+/* ---------- layout: tight space, separate scroll ---------- */
+[data-testid="stVerticalBlock"] { gap: .75rem; }
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .5rem; }
+[data-testid="stSidebarHeader"] { padding: .5rem 1rem 0 !important; min-height: 0 !important; height: auto !important; }
+[data-testid="stSidebarUserContent"] { padding-top: .4rem !important; padding-bottom: 1rem !important; }
+@media (min-width: 769px) {
+  html, body { height: 100%; overflow: hidden !important; }
+  .stApp { height: 100vh; overflow: hidden; }
+  .block-container { padding-top: 1.1rem !important; padding-bottom: 1.5rem !important; }
+  section[data-testid="stSidebar"] { height: 100vh !important; max-height: 100vh !important; }
+  section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { height: 100vh !important; max-height: 100vh !important; overflow-y: auto !important; overscroll-behavior: contain; }
+  [data-testid="stMain"] { height: 100vh !important; overflow-y: auto !important; overscroll-behavior: contain; }
+  [data-testid="stMain"], section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { scrollbar-width: thin; scrollbar-color: rgba(147,197,253,.35) transparent; }
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
