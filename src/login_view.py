@@ -141,7 +141,7 @@ _PANELS = """
 _JS = r"""
 (function(){
 "use strict";
-var W = window.frameElement ? window.parent : window;
+var W = (document.querySelector('.stApp') || !window.frameElement) ? window : window.parent;
 var D = W.document;
 if (W.__mwLogin && W.__mwLogin.stop) { try { W.__mwLogin.stop(); } catch (e) {} }
 var reduce = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);

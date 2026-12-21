@@ -118,6 +118,7 @@ ROLES = {
     "report_ui.py": "Final report panel on the Results page",
     "fix_effects.py": "One-time helper that fixes the dashboard effects",
     "upgrade_look.py": "One-time helper for the 3D tilt look",
+    "fix_cloud.py": "One-time helper that makes the effects work on Streamlit Cloud",
     "upgrade_glass.py": "One-time helper for glass blocks and wires",
     "apply_ui_update.py": "One-time helper that adds the new login and report panel",
     "dashboard.py": "Dashboard (display only)",

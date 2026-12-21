@@ -161,7 +161,7 @@ st.markdown(CSS, unsafe_allow_html=True)
 LOGIN_FX_JS = """
 <script>
 (function () {
-  const P=window.parent, D=P.document;
+  const P=(document.querySelector('.stApp') || !window.frameElement) ? window : window.parent, D=P.document;
   if (P.__mwElectric) return;
   const reduced=P.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas=D.createElement('canvas'); canvas.id='mw-electric-field';
@@ -233,7 +233,7 @@ def officials_login():
 FX_JS = """
 <script>
 (function () {
-  const P = window.parent, D = P.document;
+  const P = (document.querySelector('.stApp') || !window.frameElement) ? window : window.parent, D = P.document;
   const loginField = D.getElementById('mw-electric-field');
   if (loginField) loginField.remove();
   const opts = __OPTS__;
