@@ -75,7 +75,7 @@ def run(scenario, strategy, df0, ref_mae):
     cooldown_until = None
     maes = []
     attempts = promotions = rejections = 0
-    first_s2_trigger = None
+    s2_triggers = []
     cum = 0.0
 
     def score(d):
@@ -113,8 +113,7 @@ def run(scenario, strategy, df0, ref_mae):
             attempt, reason = True, "scheduled (every %d days)" % CFG["s1_interval_days"]
         elif strategy == "S2" and conf_streak >= MON["consecutive_days"] and (cooldown_until is None or d >= cooldown_until):
             attempt, reason = True, "error condition for %d days" % MON["consecutive_days"]
-            if first_s2_trigger is None:
-                first_s2_trigger = d
+            s2_triggers.append(d)
         if attempt:
             attempts += 1
             cooldown_until = d + MON["cooldown_days"] * DAY
@@ -142,7 +141,11 @@ def run(scenario, strategy, df0, ref_mae):
     D["date"] = pd.to_datetime(D["date"])
     after = D[D["date"] >= onset]
     first_ks = after.loc[after["ks_flag"], "date"].min() if scenario == "D1" else pd.NaT
-    first_alert = pd.to_datetime(alerts[0]["detection_date"]) if alerts else pd.NaT
+    alert_dates = pd.to_datetime([a["detection_date"] for a in alerts])
+    # detection delay counts only detections ON OR AFTER the onset; earlier ones are false alarms, counted separately
+    first_alert = next((t for t in alert_dates if t >= onset), pd.NaT)
+    first_s2_trigger = next((t for t in s2_triggers if t >= onset), None)
+    before = lambda xs: int(sum(1 for t in xs if t < onset)) if scenario == "D1" else 0
     delay = lambda t: int((t - onset).days) if (scenario == "D1" and pd.notna(t)) else np.nan
     q = D.assign(q=D["date"].dt.to_period("Q").astype(str)).groupby("q").apply(
         lambda g: g["sum_abs_error"].sum() / g["hours"].sum(), include_groups=False)
@@ -150,6 +153,9 @@ def run(scenario, strategy, df0, ref_mae):
                "MAE_kW": round(D["sum_abs_error"].sum() / D["hours"].sum(), 4),
                "RMSE_kW": round(float(np.sqrt(D["sum_sq_error"].sum() / D["hours"].sum())), 4),
                "retrain_attempts": attempts, "promotions": promotions, "failed_candidates": rejections,
+               "alerts_total": len(alerts), "alerts_before_onset": before(alert_dates),
+               "s2_triggers_before_onset": before(s2_triggers),
+               "ks_flag_days_before_onset": int(D[D["date"] < onset]["ks_flag"].sum()) if scenario == "D1" else 0,
                "first_alert_date": str(first_alert.date()) if pd.notna(first_alert) else "",
                "alert_delay_days": delay(first_alert),
                "first_s2_trigger_date": str(first_s2_trigger.date()) if first_s2_trigger is not None else "",

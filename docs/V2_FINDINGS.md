@@ -26,29 +26,31 @@ Leakage test: passed (forecasts unchanged when all later data is destroyed; a fu
 
 ### N: real series, no change
 
-| strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | run_seconds |
-|---|---|---|---|---|---|---|---|---|---|
-| S0 | 4.0386 | 6.1872 | 0 | 0 | 0 | - | - | - | 6.5 |
-| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 10.9 |
-| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 6.4 |
+| strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S0 | 4.0386 | 6.1872 | 0 | 0 | 0 | - | - | - | 0 | 0 | 6.7 |
+| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 0 | 0 | 11.0 |
+| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 0 | 0 | 6.5 |
 
-S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and S1 made 18 (10 promoted). Without retraining (S0) the error was 4.04 kW.
+S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and S1 made 18 (10 promoted), so S2 used 89% less retraining effort. Without retraining (S0) the error was 4.04 kW.
 
 ### D1: load x1.30 from the onset date (artificial drift)
 
-| strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | run_seconds |
-|---|---|---|---|---|---|---|---|---|---|
-| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | -176.0 | - | 0.0 | 9.0 |
-| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | -176.0 | - | 15.0 | 12.9 |
-| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | -176.0 | -175.0 | 15.0 | 11.0 |
+| strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | 25.0 | - | 0.0 | 5 | 102 | 9.0 |
+| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | 24.0 | - | 15.0 | 5 | 134 | 12.9 |
+| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | 24.0 | 15.0 | 15.0 | 5 | 98 | 10.9 |
 
-S1 had 1.2% lower error than S2. S2 made 11 retraining attempts (10 promoted) and S1 made 18 (12 promoted). Without retraining (S0) the error was 6.30 kW.
+S1 had 1.2% lower error than S2. S2 made 11 retraining attempts (10 promoted) and S1 made 18 (12 promoted), so S2 used 39% less retraining effort. Without retraining (S0) the error was 6.30 kW.
 
 ## Answer to the question
 
 *Did watching the error help compared with a calendar, and at what cost in retraining effort?*
 
-Read the per-scenario sentences above: they state the measured difference and the number of attempts. Where S1 matches or beats S2, that is the finding.
+- **N:** against S0 the error fell by 1.3% with S1 and by 0.3% with S2. S2 made 2 retraining attempts and S1 made 18.
+- **D1:** against S0 the error fell by 21.6% with S1 and by 20.7% with S2. S2 made 11 retraining attempts and S1 made 18.
+- **In short:** where the calendar (S1) matches or slightly beats the error watcher (S2), say so plainly. The benefit of watching the error is then lower effort, or faster detection, not lower error.
 
 ## Rules that needed a choice
 

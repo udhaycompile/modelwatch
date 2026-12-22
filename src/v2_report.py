@@ -29,8 +29,27 @@ def verdict(c):
         v = "S2 had %.1f%% lower error than S1" % d
     else:
         v = "S1 had %.1f%% lower error than S2" % -d
-    return "%s. S2 made %d retraining attempts (%d promoted) and S1 made %d (%d promoted). Without retraining (S0) the error was %.2f kW." % (
-        v, s2["retrain_attempts"], s2["promotions"], s1["retrain_attempts"], s1["promotions"], s0["MAE_kW"])
+    saved = (s1["retrain_attempts"] - s2["retrain_attempts"]) / max(s1["retrain_attempts"], 1) * 100
+    return "%s. S2 made %d retraining attempts (%d promoted) and S1 made %d (%d promoted), so S2 used %.0f%% %s retraining effort. Without retraining (S0) the error was %.2f kW." % (
+        v, s2["retrain_attempts"], s2["promotions"], s1["retrain_attempts"], s1["promotions"], abs(saved), "less" if saved >= 0 else "more", s0["MAE_kW"])
+
+
+def answer_lines(comp):
+    out = []
+    for sc in ("N", "D1"):
+        c = comp[comp.scenario == sc].set_index("strategy")
+        s0, s1, s2 = c.loc["S0"], c.loc["S1"], c.loc["S2"]
+        gain = lambda x: (s0["MAE_kW"] - x["MAE_kW"]) / s0["MAE_kW"] * 100
+        g1, g2 = gain(s1), gain(s2)
+        if max(abs(g1), abs(g2)) < 1:
+            text = "retraining made no real difference to the error (S1 %+.1f%%, S2 %+.1f%% against S0). S2 made %d attempts and S1 made %d, so the only difference is effort." % (
+                -g1, -g2, s2["retrain_attempts"], s1["retrain_attempts"])
+        else:
+            text = "against S0 the error fell by %.1f%% with S1 and by %.1f%% with S2. S2 made %d retraining attempts and S1 made %d." % (
+                g1, g2, s2["retrain_attempts"], s1["retrain_attempts"])
+        out.append("- **%s:** %s" % (sc, text))
+    out.append("- **In short:** where the calendar (S1) matches or slightly beats the error watcher (S2), say so plainly. The benefit of watching the error is then lower effort, or faster detection, not lower error.\n")
+    return out
 
 
 def main():
@@ -43,7 +62,7 @@ def main():
     ref = json.loads((R / "reference.json").read_text())["reference_mae_kw"]
     snap = json.loads((R / "config_snapshot.json").read_text())
     cols = ["strategy", "MAE_kW", "RMSE_kW", "retrain_attempts", "promotions", "failed_candidates",
-            "alert_delay_days", "s2_trigger_delay_days", "ks_flag_delay_days", "run_seconds"]
+            "alert_delay_days", "s2_trigger_delay_days", "ks_flag_delay_days", "alerts_before_onset", "ks_flag_days_before_onset", "run_seconds"]
     L = ["# ModelWatch v2: findings\n",
          "Built to MW-SRS-001 v1.1 (10-workday scope). Meter %s, target: hourly mean load in kW. All numbers below are read from `results/v2/`.\n" % CFG.get("series_name", ""),
          "## Method\n",
@@ -64,7 +83,7 @@ def main():
         L += ["### " + name + "\n", table(c, cols), verdict(c.set_index("strategy")) + "\n"]
     L += ["## Answer to the question\n",
           "*Did watching the error help compared with a calendar, and at what cost in retraining effort?*\n",
-          "Read the per-scenario sentences above: they state the measured difference and the number of attempts. Where S1 matches or beats S2, that is the finding.\n",
+          *answer_lines(comp),
           "## Rules that needed a choice\n",
           "- **Single-spike rule.** The SRS asks S2 to ignore a single spike but also uses a 7-day rolling average, which stays high for a week after one bad day. So the alert follows the SRS (rolling MAE above the limit for 3 days), but S2 acts only when the rolling MAE and that day's own MAE are both above the limit for 3 days in a row.",
           "- Defaults are starting values and were not tuned on the evaluation period.\n",

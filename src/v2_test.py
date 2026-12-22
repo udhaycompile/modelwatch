@@ -48,6 +48,11 @@ k = pd.read_csv(runfile("D1", "S0", "daily.csv"), parse_dates=["date"])
 check("D1: KS indication flagged at least once after the onset", bool(k.query("date >= '2014-01-01'")["ks_flag"].any()))
 print("INFO  alerts in the calm series N: %d" % len(pd.read_csv(runfile("N", "S0", "alerts.csv"))))
 
+cmp_ = pd.read_csv(R / "comparison.csv")
+d1 = cmp_[cmp_.scenario == "D1"]
+dl = d1[["alert_delay_days", "s2_trigger_delay_days", "ks_flag_delay_days"]].stack().dropna()
+check("detection delays are never negative (only detections after the onset count)", bool((dl >= 0).all()), dl.min() if len(dl) else "")
+
 # 3. S1 attempts (acceptance 8)
 for sc in ("N", "D1"):
     h = pd.read_csv(runfile(sc, "S1", "model_history.csv"))

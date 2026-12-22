@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-22T14:27:19",
+  "finished_at": "2026-12-22T14:41:45",
   "passed": 21,
   "total": 21,
   "all_13_acceptance_criteria_pass": true,
@@ -23,14 +23,14 @@
       "requirement": "python src/day12.py: bad-file tests, timings, dashboard on every run, raw-data fingerprint",
       "evidence": "src/day12.py",
       "passed": true,
-      "detail": "29s"
+      "detail": "30s"
     },
     {
       "id": "RERUN",
       "requirement": "python src/day13.py: runs rebuilt from saved settings, code and dependency review, documents",
       "evidence": "src/day13.py",
       "passed": true,
-      "detail": "16s"
+      "detail": "17s"
     },
     {
       "id": "LIVE",

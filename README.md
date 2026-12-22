@@ -84,7 +84,7 @@ Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 - `python src/day14.py`: final validation of all 13 acceptance criteria, plus a live start of the dashboard.
 - `python src/day13.py`: rebuilds runs from their saved settings and compares, reviews the code structure and dependencies.
 
-Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.4s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
+Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.5s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
 
 ## Folders
 
