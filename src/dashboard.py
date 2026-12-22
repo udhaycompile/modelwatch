@@ -28,7 +28,7 @@ NICE = {"none": "Never retrain", "scheduled": "Every 7 days", "triggered": "Only
 COL = {"none": "#94A3B8", "scheduled": "#60A5FA", "triggered": "#FBBF24"}
 OK, BAD, MUTE, TEXT, SOFT = "#34D399", "#F87171", "#8A97B1", "#E6EBF5", "#A9B4CC"
 WEEK = 672
-PAGES = ["Overview", "Results", "Forecast", "Monitoring", "3D view", "Retraining", "Settings"]
+PAGES = ["Overview", "Results", "Forecast", "Monitoring", "3D view", "Retraining", "Settings", "SRS v2"]
 
 st.set_page_config(page_title="ModelWatch", layout="wide", initial_sidebar_state="auto")
 
@@ -1323,6 +1323,10 @@ elif page == "Retraining":
             v["training_cutoff"] = v["training_cutoff"].astype(str).str[:10]
             st.dataframe(v.fillna("-").astype(str), hide_index=True, width="stretch")
             note("Version 1 is the starting model. Every strategy begins from the same one.")
+
+elif page == "SRS v2":
+    from v2_ui import render as _v2_render
+    _v2_render(card=card, label=label, note=note, style=style, show=show)
 
 else:
     st.markdown('<div class="ptitle">Settings</div><div class="psub">Everything needed to repeat this '

@@ -1,0 +1,4 @@
+model,MAE_kW,RMSE_kW,hours_scored
+ML model (HistGradientBoosting),3.956,5.635,4343
+Same hour yesterday,4.478,7.158,4343
+Same hour last week,5.484,7.864,4343

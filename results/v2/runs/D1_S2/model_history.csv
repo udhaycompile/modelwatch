@@ -1,0 +1,13 @@
+model_id,decision_date,train_start,train_end,reason,candidate_mae,active_mae,outcome
+1,2013-07-01,2012-01-01,2012-12-31,initial model,,,initial
+2,2013-07-10,2012-07-03,2013-07-02,error condition for 3 days,10.6136,9.9817,rejected (active model kept)
+3,2013-12-27,2012-12-20,2013-12-19,error condition for 3 days,10.2341,10.6656,promoted
+4,2014-01-16,2013-01-09,2014-01-08,error condition for 3 days,5.1731,5.3833,promoted
+5,2014-02-01,2013-01-25,2014-01-24,error condition for 3 days,4.8127,6.979,promoted
+6,2014-05-07,2013-04-30,2014-04-29,error condition for 3 days,5.5422,6.6583,promoted
+7,2014-06-05,2013-05-29,2014-05-28,error condition for 3 days,4.9932,5.0025,promoted
+8,2014-07-18,2013-07-11,2014-07-10,error condition for 3 days,6.2808,6.7546,promoted
+9,2014-08-01,2013-07-25,2014-07-24,error condition for 3 days,5.5673,5.9405,promoted
+10,2014-10-29,2013-10-22,2014-10-21,error condition for 3 days,5.3435,5.7417,promoted
+11,2014-11-30,2013-11-23,2014-11-22,error condition for 3 days,4.9795,5.0865,promoted
+12,2014-12-26,2013-12-19,2014-12-18,error condition for 3 days,12.022,12.1293,promoted

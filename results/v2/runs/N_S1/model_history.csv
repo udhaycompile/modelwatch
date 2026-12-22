@@ -1,0 +1,20 @@
+model_id,decision_date,train_start,train_end,reason,candidate_mae,active_mae,outcome
+1,2013-07-01,2012-01-01,2012-12-31,initial model,,,initial
+2,2013-07-31,2012-07-24,2013-07-23,scheduled (every 30 days),3.7351,4.1196,promoted
+3,2013-08-30,2012-08-23,2013-08-22,scheduled (every 30 days),3.7005,3.707,promoted
+4,2013-09-29,2012-09-22,2013-09-21,scheduled (every 30 days),6.0816,6.06,rejected (active model kept)
+5,2013-10-29,2012-10-22,2013-10-21,scheduled (every 30 days),4.8063,4.734,rejected (active model kept)
+6,2013-11-28,2012-11-21,2013-11-20,scheduled (every 30 days),3.0207,3.155,promoted
+7,2013-12-28,2012-12-21,2013-12-20,scheduled (every 30 days),10.3174,10.3638,promoted
+8,2014-01-27,2013-01-20,2014-01-19,scheduled (every 30 days),3.3762,3.1554,rejected (active model kept)
+9,2014-02-26,2013-02-19,2014-02-18,scheduled (every 30 days),2.8582,2.7593,rejected (active model kept)
+10,2014-03-28,2013-03-21,2014-03-20,scheduled (every 30 days),3.2352,3.2627,promoted
+11,2014-04-27,2013-04-20,2014-04-19,scheduled (every 30 days),3.2735,3.3054,promoted
+12,2014-05-27,2013-05-20,2014-05-19,scheduled (every 30 days),3.9857,4.0044,promoted
+13,2014-06-26,2013-06-19,2014-06-18,scheduled (every 30 days),2.9984,3.0072,promoted
+14,2014-07-26,2013-07-19,2014-07-18,scheduled (every 30 days),4.2971,4.0383,rejected (active model kept)
+15,2014-08-25,2013-08-18,2014-08-17,scheduled (every 30 days),3.0838,3.4827,promoted
+16,2014-09-24,2013-09-17,2014-09-16,scheduled (every 30 days),3.2629,3.2076,rejected (active model kept)
+17,2014-10-24,2013-10-17,2014-10-16,scheduled (every 30 days),3.7977,3.7211,rejected (active model kept)
+18,2014-11-23,2013-11-16,2014-11-15,scheduled (every 30 days),3.1286,3.1698,promoted
+19,2014-12-23,2013-12-16,2014-12-15,scheduled (every 30 days),3.7007,3.586,rejected (active model kept)

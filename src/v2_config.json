@@ -1,0 +1,22 @@
+{
+  "spec": "MW-SRS-001 v1.1 (10-workday scope)",
+  "series_name": "MT_250",
+  "series_csv": "data/processed/series.csv",
+  "series_column": "power_kw",
+  "resolution": "hourly mean load, kW",
+  "forecast": "daily at 00:00, 24 hourly values for the day ahead",
+  "lags_hours": [24, 48, 168],
+  "initial_train": ["2012-01-01", "2012-12-31"],
+  "validation": ["2013-01-01", "2013-06-30"],
+  "evaluation": ["2013-07-01", "2014-12-31"],
+  "drift_onset": "2014-01-01",
+  "scenarios": {"N": "no injection", "D1": "from drift_onset multiply load by 1.30"},
+  "monitor": {"rolling_days": 7, "trigger_factor": 1.25, "consecutive_days": 3, "cooldown_days": 14},
+  "s1_interval_days": 30,
+  "retrain_window_days": 365,
+  "candidate_validation_days": 7,
+  "ks_flag_above": 0.20,
+  "ks_recent_days": 28,
+  "actuals_delay_days": 1,
+  "seed": 42
+}

@@ -1,0 +1,30 @@
+{
+  "series_csv": "/Users/udhay/modelwatch/data/processed/series.csv",
+  "rows_15min": 140256,
+  "rows_hourly": 35065,
+  "first": "2011-01-01 00:00:00",
+  "last": "2015-01-01 00:00:00",
+  "dst_hours_flagged": [
+    "2011-03-27 01:00:00",
+    "2011-10-30 01:00:00",
+    "2012-03-25 01:00:00",
+    "2012-10-28 01:00:00",
+    "2013-03-31 01:00:00",
+    "2013-10-27 01:00:00",
+    "2014-03-30 01:00:00",
+    "2014-10-26 01:00:00"
+  ],
+  "invalid_hours_total": 10,
+  "selection_evidence": {
+    "nonzero_through_2012_2014": true,
+    "zero_share_2012_2014_percent": 0.023,
+    "zero_share_below_1_percent": true,
+    "longest_flat_run_hours": 2,
+    "flat_run_at_most_24h": true,
+    "daily_pattern_peak_to_trough_ratio": 2.16,
+    "clear_daily_pattern": true
+  },
+  "unit": "kW (hourly mean of four 15-minute readings)",
+  "note": "Flagged hours are excluded from scoring and from training targets; they are gap-filled only inside features.",
+  "series_meets_selection_rules": true
+}

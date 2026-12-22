@@ -1,0 +1,7 @@
+scenario,strategy,days,MAE_kW,RMSE_kW,retrain_attempts,promotions,failed_candidates,first_alert_date,alert_delay_days,first_s2_trigger_date,s2_trigger_delay_days,first_ks_flag_after_onset,ks_flag_delay_days,run_seconds
+N,S0,549,4.0386,6.1872,0,0,0,2013-07-09,,,,,,6.5
+N,S1,549,3.9846,6.1556,18,10,8,2013-07-09,,,,,,10.9
+N,S2,549,4.025,6.1785,2,1,1,2013-07-09,,2013-07-10,,,,6.4
+D1,S0,549,6.2986,8.9812,0,0,0,2013-07-09,-176.0,,,2014-01-01,0.0,9.0
+D1,S1,549,4.9386,7.6252,18,12,6,2013-07-09,-176.0,,,2014-01-16,15.0,12.9
+D1,S2,549,4.9959,7.7054,11,10,1,2013-07-09,-176.0,2013-07-10,-175.0,2014-01-16,15.0,11.0

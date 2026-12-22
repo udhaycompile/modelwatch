@@ -1,0 +1,25 @@
+{
+  "scenario": "N",
+  "strategy": "S1",
+  "days": 549,
+  "MAE_kW": 3.9846,
+  "RMSE_kW": 6.1556,
+  "retrain_attempts": 18,
+  "promotions": 10,
+  "failed_candidates": 8,
+  "first_alert_date": "2013-07-09",
+  "alert_delay_days": NaN,
+  "first_s2_trigger_date": "",
+  "s2_trigger_delay_days": NaN,
+  "first_ks_flag_after_onset": "",
+  "ks_flag_delay_days": NaN,
+  "run_seconds": 10.9,
+  "mae_by_quarter": {
+    "2013Q3": 4.9181,
+    "2013Q4": 4.0157,
+    "2014Q1": 3.6434,
+    "2014Q2": 3.6129,
+    "2014Q3": 3.3516,
+    "2014Q4": 4.3544
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "reference_mae_kw": 3.956,
+  "window": [
+    "2013-01-01",
+    "2013-06-30"
+  ],
+  "note": "MAE of the initial model on the validation window"
+}
