@@ -127,6 +127,7 @@ ROLES = {
     "v2_test.py": "v2: tests for the new SRS acceptance outcomes",
     "v2_ui.py": "v2: dashboard pages that read the saved v2 results",
     "apply_v2_ui.py": "One-time helper that adds the SRS v2 page to the dashboard",
+    "v2_report.py": "v2: writes the findings document from the saved results",
     "upgrade_glass.py": "One-time helper for glass blocks and wires",
     "apply_ui_update.py": "One-time helper that adds the new login and report panel",
     "dashboard.py": "Dashboard (display only)",
