@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-22T13:52:58",
+  "finished_at": "2026-12-22T14:27:19",
   "passed": 21,
   "total": 21,
   "all_13_acceptance_criteria_pass": true,
@@ -23,14 +23,14 @@
       "requirement": "python src/day12.py: bad-file tests, timings, dashboard on every run, raw-data fingerprint",
       "evidence": "src/day12.py",
       "passed": true,
-      "detail": "30s"
+      "detail": "29s"
     },
     {
       "id": "RERUN",
       "requirement": "python src/day13.py: runs rebuilt from saved settings, code and dependency review, documents",
       "evidence": "src/day13.py",
       "passed": true,
-      "detail": "17s"
+      "detail": "16s"
     },
     {
       "id": "LIVE",
@@ -114,7 +114,7 @@
       "requirement": "Three timing runs recorded and checked against the targets",
       "evidence": "results/timings.csv",
       "passed": true,
-      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.7s/60s; dashboard first load 0.5s/10s"
+      "detail": "load and profile MT_250 from the raw file 0.2s/180s; one model fit, first model 0.2s/60s; one model fit, biggest retrain in the experiments 2.5s/60s; dashboard first load 0.4s/10s"
     },
     {
       "id": "AC-12",

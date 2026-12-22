@@ -19,7 +19,7 @@ CFG = json.loads((HERE / "v2_config.json").read_text())
 
 def last_sunday(year, month):
     d = pd.Timestamp(year=year, month=month, day=1) + pd.offsets.MonthEnd(0)
-    return (d - pd.Timedelta(days=(d.dayofweek + 1) % 7)).normalize()
+    return (d - pd.Timedelta(days=(d.day_of_week + 1) % 7)).normalize()
 
 
 def dst_bad_hours(index):
