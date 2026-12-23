@@ -174,7 +174,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .5rem; }
 @media (min-width: 769px) {
   html, body { height: 100%; overflow: hidden !important; }
   .stApp { height: 100vh; overflow: hidden; }
-  .block-container { padding-top: 1.1rem !important; padding-bottom: 1.5rem !important; }
+  .block-container { padding-top: 1.1rem !important; padding-bottom: 6rem !important; }
   section[data-testid="stSidebar"] { height: 100vh !important; max-height: 100vh !important; }
   section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { height: 100vh !important; max-height: 100vh !important; overflow-y: auto !important; overscroll-behavior: contain; }
   [data-testid="stMain"] { height: 100vh !important; overflow-y: auto !important; overscroll-behavior: contain; }

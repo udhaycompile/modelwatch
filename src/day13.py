@@ -121,6 +121,7 @@ ROLES = {
     "fix_cloud.py": "One-time helper that makes the effects work on Streamlit Cloud",
     "fix_mobile.py": "One-time helper that makes the dashboard fit phones",
     "fix_layout.py": "One-time helper for less empty space and separate scrolling",
+    "fix_bottom.py": "One-time helper that adds space under the last line of each page",
     "v2_prep.py": "v2: hourly data, daylight-saving flags and profiling",
     "v2_forecast.py": "v2: day-ahead forecast, baselines and leakage test",
     "v2_sim.py": "v2: daily simulation of S0, S1 and S2 with scenarios N and D1",
