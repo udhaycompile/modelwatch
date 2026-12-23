@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-23T12:55:34",
+  "finished_at": "2026-12-23T13:08:46",
   "passed": 15,
   "total": 15,
   "tests": [
@@ -13,7 +13,7 @@
       "id": "REPRO-2",
       "test": "rebuild eval_2013-06-03_no_drift from config.json: same result",
       "passed": true,
-      "detail": "3 strategies, forecasts and retrain events identical, 13s"
+      "detail": "3 strategies, forecasts and retrain events identical, 12s"
     },
     {
       "id": "REPRO-3",

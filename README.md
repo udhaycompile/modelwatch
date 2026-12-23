@@ -77,6 +77,28 @@ streamlit run src/dashboard.py --server.address localhost
 
 Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 
+## SRS v2 (day-ahead hourly forecast)
+
+A second build sits beside the first one and follows SRS MW-SRS-001 v1.1 (10-workday scope). Nothing in v1 was changed.
+
+- Forecast at 00:00 for the next 24 hourly values (mean kW), using lags of 24, 48 and 168 hours plus hour, day of week and weekend. Model: HistGradientBoosting. Baselines: same hour yesterday and same hour last week.
+- Six runs: scenarios N (normal) and D1 (load x1.30 from 1 Jan 2014), each with strategy S0 (never retrain), S1 (try every 30 days) or S2 (retrain when the error stays high, 14-day cooldown). Evaluation: 549 days (Jul 2013 to Dec 2014).
+- Drift (KS test above 0.20) is only a signal. It never starts a retrain. A new model is promoted only if it is no worse than the active one.
+- Daylight-saving hours are flagged and left out of scoring. A leakage test checks that no feature looks past the forecast time.
+- S2 acts only when the rolling 7-day error and that day's own error are both above the limit for 3 days in a row, so one spike cannot cause a retrain. The alert itself follows the SRS exactly. Details: `docs/V2_FINDINGS.md`.
+
+Run in this order:
+
+```
+python src/v2_prep.py
+python src/v2_forecast.py
+python src/v2_sim.py
+python src/v2_test.py
+python src/v2_report.py
+```
+
+Then open the dashboard and choose the page **SRS v2** (4 tabs: Overview, Forecast and Error, Alerts and Model History, Strategy Comparison). Results are in `results/v2/`; the written findings are in `docs/V2_FINDINGS.md`.
+
 ## Checks
 
 - `python src/day8.py`: promotion rule, cooldown, expanding window, rerun test.
@@ -84,7 +106,7 @@ Pages: Overview, Forecast, Monitoring, 3D view, Retraining, Results, Settings.
 - `python src/day14.py`: final validation of all 13 acceptance criteria, plus a live start of the dashboard.
 - `python src/day13.py`: rebuilds runs from their saved settings and compares, reviews the code structure and dependencies.
 
-Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.6s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
+Timings on the development laptop: load and profile MT_250 from the raw file: 0.2s (limit 180s); one model fit, first model (4,704 rows): 0.1s (limit 60s); one model fit, biggest retrain in the experiments (85,439 rows): 2.5s (limit 60s); dashboard first load (after results exist): 0.4s (limit 10s).
 
 ## Folders
 
@@ -93,6 +115,7 @@ Timings on the development laptop: load and profile MT_250 from the raw file: 0.
 | `src/` | The code, one job per file (see `results/module_review.md`) |
 | `results/runs/<run>/` | One folder per experiment: settings, forecasts, daily errors, alerts, retrain events, summary |
 | `results/final_*` | Final tables and the report |
+| `results/v2/` | SRS v2 runs, scores and comparison |
 | `data/`, `models/` | Not in Git (large or rebuilt by the scripts) |
 
 ## Known limits
