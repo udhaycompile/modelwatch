@@ -1,18 +1,18 @@
-condition,detection_date,metric,value,threshold,scenario,strategy
-rolling 7-day MAE above 1.25 x reference for 3 days,2013-07-09,rolling_7d_mae_kw,9.982,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2013-07-22,rolling_7d_mae_kw,5.307,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2013-09-04,rolling_7d_mae_kw,5.221,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2013-09-26,rolling_7d_mae_kw,5.783,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2013-12-26,rolling_7d_mae_kw,10.236,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-01-25,rolling_7d_mae_kw,6.565,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-02-12,rolling_7d_mae_kw,5.502,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-04-12,rolling_7d_mae_kw,5.176,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-05-07,rolling_7d_mae_kw,5.326,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-05-19,rolling_7d_mae_kw,5.374,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-06-04,rolling_7d_mae_kw,5.015,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-06-16,rolling_7d_mae_kw,6.054,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-07-17,rolling_7d_mae_kw,6.408,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-08-19,rolling_7d_mae_kw,5.095,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-10-28,rolling_7d_mae_kw,5.494,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-11-29,rolling_7d_mae_kw,5.116,4.945,D1,S1
-rolling 7-day MAE above 1.25 x reference for 3 days,2014-12-25,rolling_7d_mae_kw,11.943,4.945,D1,S1
+condition,detection_date,metric,value,threshold,scenario,strategy,episode_start
+rolling 7-day MAE above 1.25 x reference for 3 days,2013-07-09,rolling_7d_mae_kw,9.982,4.945,D1,S1,2013-07-07
+rolling 7-day MAE above 1.25 x reference for 3 days,2013-07-22,rolling_7d_mae_kw,5.307,4.945,D1,S1,2013-07-20
+rolling 7-day MAE above 1.25 x reference for 3 days,2013-09-04,rolling_7d_mae_kw,5.221,4.945,D1,S1,2013-09-02
+rolling 7-day MAE above 1.25 x reference for 3 days,2013-09-26,rolling_7d_mae_kw,5.783,4.945,D1,S1,2013-09-24
+rolling 7-day MAE above 1.25 x reference for 3 days,2013-12-26,rolling_7d_mae_kw,10.236,4.945,D1,S1,2013-12-24
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-01-25,rolling_7d_mae_kw,6.565,4.945,D1,S1,2014-01-23
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-02-12,rolling_7d_mae_kw,5.502,4.945,D1,S1,2014-02-10
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-04-12,rolling_7d_mae_kw,5.176,4.945,D1,S1,2014-04-10
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-05-07,rolling_7d_mae_kw,5.326,4.945,D1,S1,2014-05-05
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-05-19,rolling_7d_mae_kw,5.374,4.945,D1,S1,2014-05-17
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-06-04,rolling_7d_mae_kw,5.015,4.945,D1,S1,2014-06-02
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-06-16,rolling_7d_mae_kw,6.054,4.945,D1,S1,2014-06-14
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-07-17,rolling_7d_mae_kw,6.408,4.945,D1,S1,2014-07-15
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-08-19,rolling_7d_mae_kw,5.095,4.945,D1,S1,2014-08-17
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-10-28,rolling_7d_mae_kw,5.494,4.945,D1,S1,2014-10-26
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-11-29,rolling_7d_mae_kw,5.116,4.945,D1,S1,2014-11-27
+rolling 7-day MAE above 1.25 x reference for 3 days,2014-12-25,rolling_7d_mae_kw,11.943,4.945,D1,S1,2014-12-23

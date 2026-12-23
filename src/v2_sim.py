@@ -26,7 +26,7 @@ CFG = F.CFG
 ROOT = F.ROOT
 MON = CFG["monitor"]
 DAY = pd.Timedelta(days=1)
-ALERT_COLS = ["condition", "detection_date", "metric", "value", "threshold", "scenario", "strategy"]
+ALERT_COLS = ["condition", "detection_date", "metric", "value", "threshold", "scenario", "strategy", "episode_start"]
 
 
 def apply_scenario(df, scenario):
@@ -72,6 +72,7 @@ def run(scenario, strategy, df0, ref_mae):
                 "reason": "initial model", "candidate_mae": np.nan, "active_mae": np.nan, "outcome": "initial"}]
     preds, daily, alerts, ks_rows = {}, [], [], {}
     roll_streak = conf_streak = 0
+    run_start = None          # first day of the current stretch with rolling MAE above the limit
     cooldown_until = None
     maes = []
     attempts = promotions = rejections = 0
@@ -79,7 +80,7 @@ def run(scenario, strategy, df0, ref_mae):
     cum = 0.0
 
     def score(d):
-        nonlocal roll_streak, conf_streak, cum
+        nonlocal roll_streak, conf_streak, cum, run_start
         p, mid = preds[d]
         a = F.score_window(df, d, d, lambda _: p)
         mae = a[0]
@@ -87,6 +88,7 @@ def run(scenario, strategy, df0, ref_mae):
         maes.append(mae)
         rolling = float(np.mean(maes[-MON["rolling_days"]:])) if len(maes) >= MON["rolling_days"] else np.nan
         roll_streak, conf_streak = update_streaks(rolling, mae, threshold, roll_streak, conf_streak)
+        run_start = (run_start or d) if (not np.isnan(rolling) and rolling > threshold) else None
         cum += mae * n
         row = {"date": str(d.date()), "model_id": mid, "mae_kw": round(mae, 4), "rmse_kw": round(a[1], 4), "hours": n,
                "sum_abs_error": mae * n, "sum_sq_error": a[1] ** 2 * n, "rolling_7d_mae_kw": rolling,
@@ -95,7 +97,8 @@ def run(scenario, strategy, df0, ref_mae):
         if roll_streak == MON["consecutive_days"]:
             alerts.append({"condition": "rolling 7-day MAE above %.2f x reference for %d days" % (MON["trigger_factor"], MON["consecutive_days"]),
                            "detection_date": str(d.date()), "metric": "rolling_7d_mae_kw", "value": round(rolling, 3),
-                           "threshold": round(threshold, 3), "scenario": scenario, "strategy": strategy})
+                           "threshold": round(threshold, 3), "scenario": scenario, "strategy": strategy,
+                           "episode_start": str(run_start.date())})
         return row
 
     for i, d in enumerate(days):
@@ -113,7 +116,7 @@ def run(scenario, strategy, df0, ref_mae):
             attempt, reason = True, "scheduled (every %d days)" % CFG["s1_interval_days"]
         elif strategy == "S2" and conf_streak >= MON["consecutive_days"] and (cooldown_until is None or d >= cooldown_until):
             attempt, reason = True, "error condition for %d days" % MON["consecutive_days"]
-            s2_triggers.append(d)
+            s2_triggers.append((d, run_start))
         if attempt:
             attempts += 1
             cooldown_until = d + MON["cooldown_days"] * DAY
@@ -142,9 +145,11 @@ def run(scenario, strategy, df0, ref_mae):
     after = D[D["date"] >= onset]
     first_ks = after.loc[after["ks_flag"], "date"].min() if scenario == "D1" else pd.NaT
     alert_dates = pd.to_datetime([a["detection_date"] for a in alerts])
-    # detection delay counts only detections ON OR AFTER the onset; earlier ones are false alarms, counted separately
-    first_alert = next((t for t in alert_dates if t >= onset), pd.NaT)
-    first_s2_trigger = next((t for t in s2_triggers if t >= onset), None)
+    alert_starts = pd.to_datetime([a["episode_start"] for a in alerts])
+    # detection delay counts only episodes that START on or after the onset. An alert condition that began
+    # earlier (a false alarm in the calm months) and kept running is not a detection of the drift.
+    first_alert = next((t for t, st0 in zip(alert_dates, alert_starts) if st0 >= onset), pd.NaT)
+    first_s2_trigger = next((t for t, st0 in s2_triggers if st0 is not None and st0 >= onset), None)
     before = lambda xs: int(sum(1 for t in xs if t < onset)) if scenario == "D1" else 0
     delay = lambda t: int((t - onset).days) if (scenario == "D1" and pd.notna(t)) else np.nan
     q = D.assign(q=D["date"].dt.to_period("Q").astype(str)).groupby("q").apply(
@@ -154,7 +159,7 @@ def run(scenario, strategy, df0, ref_mae):
                "RMSE_kW": round(float(np.sqrt(D["sum_sq_error"].sum() / D["hours"].sum())), 4),
                "retrain_attempts": attempts, "promotions": promotions, "failed_candidates": rejections,
                "alerts_total": len(alerts), "alerts_before_onset": before(alert_dates),
-               "s2_triggers_before_onset": before(s2_triggers),
+               "s2_triggers_before_onset": before([t for t, _ in s2_triggers]),
                "ks_flag_days_before_onset": int(D[D["date"] < onset]["ks_flag"].sum()) if scenario == "D1" else 0,
                "first_alert_date": str(first_alert.date()) if pd.notna(first_alert) else "",
                "alert_delay_days": delay(first_alert),

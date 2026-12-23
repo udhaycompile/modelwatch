@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-22T14:41:26",
+  "finished_at": "2026-12-23T10:29:56",
   "passed": 36,
   "total": 36,
   "raw_sha256": "d51565f2cb5a6b768d06ba1bbd3c084c6e2f3aab07f00c6f2dcb80e90175124b",
@@ -15,13 +15,13 @@
       "id": "NEG-01",
       "test": "file does not exist",
       "passed": true,
-      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_k3i069wb/nope.csv. Run the "
+      "detail": "message: file not found: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_5r0jbp_j/nope.csv. Run the "
     },
     {
       "id": "NEG-02",
       "test": "empty file",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_k3i069wb/empty.csv is empty"
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_5r0jbp_j/empty.csv is empty"
     },
     {
       "id": "NEG-03",
@@ -33,7 +33,7 @@
       "id": "NEG-04",
       "test": "required column missing",
       "passed": true,
-      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_k3i069wb/col.csv has no column 'power_kw' ("
+      "detail": "message: /var/folders/6j/1hdpbg0x6gl73wkz1sw9f2gm0000gn/T/mw_day12_5r0jbp_j/col.csv has no column 'power_kw' ("
     },
     {
       "id": "NEG-05",
@@ -199,7 +199,7 @@
     },
     {
       "id": "TIME",
-      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.5s, max 2.5s, limit 60s",
+      "test": "one model fit, biggest retrain in the experiments (85,439 rows): median 2.5s, max 2.6s, limit 60s",
       "passed": true,
       "detail": ""
     },
@@ -225,9 +225,9 @@
   "timings": [
     {
       "test": "load and profile MT_250 from the raw file",
-      "run1": 0.24,
+      "run1": 0.25,
       "run2": 0.24,
-      "run3": 0.25,
+      "run3": 0.24,
       "median_s": 0.24,
       "max_s": 0.25,
       "limit_s": 180,
@@ -245,11 +245,11 @@
     },
     {
       "test": "one model fit, biggest retrain in the experiments (85,439 rows)",
-      "run1": 2.49,
-      "run2": 2.5,
-      "run3": 2.55,
-      "median_s": 2.5,
-      "max_s": 2.55,
+      "run1": 2.53,
+      "run2": 2.52,
+      "run3": 2.59,
+      "median_s": 2.53,
+      "max_s": 2.59,
       "limit_s": 60,
       "passed": true
     },

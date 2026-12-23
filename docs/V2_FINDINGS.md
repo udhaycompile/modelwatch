@@ -29,8 +29,8 @@ Leakage test: passed (forecasts unchanged when all later data is destroyed; a fu
 | strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | S0 | 4.0386 | 6.1872 | 0 | 0 | 0 | - | - | - | 0 | 0 | 6.7 |
-| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 0 | 0 | 11.0 |
-| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 0 | 0 | 6.5 |
+| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 0 | 0 | 11.6 |
+| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 0 | 0 | 6.8 |
 
 S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and S1 made 18 (10 promoted), so S2 used 89% less retraining effort. Without retraining (S0) the error was 4.04 kW.
 
@@ -38,9 +38,9 @@ S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and 
 
 | strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | 25.0 | - | 0.0 | 5 | 102 | 9.0 |
-| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | 24.0 | - | 15.0 | 5 | 134 | 12.9 |
-| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | 24.0 | 15.0 | 15.0 | 5 | 98 | 10.9 |
+| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | 25.0 | - | 0.0 | 5 | 102 | 9.7 |
+| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | 24.0 | - | 15.0 | 5 | 134 | 13.6 |
+| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | 24.0 | 31.0 | 15.0 | 5 | 98 | 11.4 |
 
 S1 had 1.2% lower error than S2. S2 made 11 retraining attempts (10 promoted) and S1 made 18 (12 promoted), so S2 used 39% less retraining effort. Without retraining (S0) the error was 6.30 kW.
 
@@ -56,9 +56,11 @@ S1 had 1.2% lower error than S2. S2 made 11 retraining attempts (10 promoted) an
 
 - **Single-spike rule.** The SRS asks S2 to ignore a single spike but also uses a 7-day rolling average, which stays high for a week after one bad day. So the alert follows the SRS (rolling MAE above the limit for 3 days), but S2 acts only when the rolling MAE and that day's own MAE are both above the limit for 3 days in a row.
 - Defaults are starting values and were not tuned on the evaluation period.
+- **Detection delay.** Only alert or trigger episodes that start on or after the drift onset count as detecting it. Earlier ones are false alarms and are counted separately.
 
 ## Known limitations
 
+- **False alarms before the drift.** In the 184 calm days before the onset the error alert fired 5 time(s) and the KS indication was flagged on 102 of those days (S0). The KS signal reacts to seasonal change as well as to drift, so on its own it is not a reliable drift detector here.
 - Injected drift is artificial: results show behaviour under these scenarios, not under real-world change.
 - One meter and two scenarios give limited evidence about which strategy is better in general.
 - Seasonal change can raise the KS indication without any fault, which is why it never triggers retraining.

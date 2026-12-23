@@ -52,6 +52,15 @@ def answer_lines(comp):
     return out
 
 
+def false_alarm_lines(comp):
+    d = comp[(comp.scenario == "D1") & (comp.strategy == "S0")]
+    if d.empty:
+        return []
+    d = d.iloc[0]
+    return ["- **False alarms before the drift.** In the 184 calm days before the onset the error alert fired %d time(s) and the KS indication was flagged on %d of those days (S0). "
+            "The KS signal reacts to seasonal change as well as to drift, so on its own it is not a reliable drift detector here." % (d["alerts_before_onset"], d["ks_flag_days_before_onset"])]
+
+
 def main():
     if not (R / "comparison.csv").exists():
         print("Run python src/v2_sim.py first."); return 1
@@ -86,8 +95,10 @@ def main():
           *answer_lines(comp),
           "## Rules that needed a choice\n",
           "- **Single-spike rule.** The SRS asks S2 to ignore a single spike but also uses a 7-day rolling average, which stays high for a week after one bad day. So the alert follows the SRS (rolling MAE above the limit for 3 days), but S2 acts only when the rolling MAE and that day's own MAE are both above the limit for 3 days in a row.",
-          "- Defaults are starting values and were not tuned on the evaluation period.\n",
+          "- Defaults are starting values and were not tuned on the evaluation period.",
+          "- **Detection delay.** Only alert or trigger episodes that start on or after the drift onset count as detecting it. Earlier ones are false alarms and are counted separately.\n",
           "## Known limitations\n",
+          *false_alarm_lines(comp),
           "- Injected drift is artificial: results show behaviour under these scenarios, not under real-world change.",
           "- One meter and two scenarios give limited evidence about which strategy is better in general.",
           "- Seasonal change can raise the KS indication without any fault, which is why it never triggers retraining.",
