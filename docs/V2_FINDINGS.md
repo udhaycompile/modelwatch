@@ -28,9 +28,9 @@ Leakage test: passed (forecasts unchanged when all later data is destroyed; a fu
 
 | strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S0 | 4.0386 | 6.1872 | 0 | 0 | 0 | - | - | - | 0 | 0 | 6.7 |
-| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 0 | 0 | 11.6 |
-| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 0 | 0 | 6.8 |
+| S0 | 4.0386 | 6.1872 | 0 | 0 | 0 | - | - | - | 0 | 0 | 6.5 |
+| S1 | 3.9846 | 6.1556 | 18 | 10 | 8 | - | - | - | 0 | 0 | 11.0 |
+| S2 | 4.025 | 6.1785 | 2 | 1 | 1 | - | - | - | 0 | 0 | 6.9 |
 
 S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and S1 made 18 (10 promoted), so S2 used 89% less retraining effort. Without retraining (S0) the error was 4.04 kW.
 
@@ -38,9 +38,9 @@ S1 had 1.0% lower error than S2. S2 made 2 retraining attempts (1 promoted) and 
 
 | strategy | MAE_kW | RMSE_kW | retrain_attempts | promotions | failed_candidates | alert_delay_days | s2_trigger_delay_days | ks_flag_delay_days | alerts_before_onset | ks_flag_days_before_onset | run_seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | 25.0 | - | 0.0 | 5 | 102 | 9.7 |
-| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | 24.0 | - | 15.0 | 5 | 134 | 13.6 |
-| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | 24.0 | 31.0 | 15.0 | 5 | 98 | 11.4 |
+| S0 | 6.2986 | 8.9812 | 0 | 0 | 0 | 25.0 | - | 0.0 | 5 | 102 | 9.9 |
+| S1 | 4.9386 | 7.6252 | 18 | 12 | 6 | 24.0 | - | 15.0 | 5 | 134 | 13.7 |
+| S2 | 4.9959 | 7.7054 | 11 | 10 | 1 | 24.0 | 31.0 | 15.0 | 5 | 98 | 11.5 |
 
 S1 had 1.2% lower error than S2. S2 made 11 retraining attempts (10 promoted) and S1 made 18 (12 promoted), so S2 used 39% less retraining effort. Without retraining (S0) the error was 6.30 kW.
 

@@ -17,7 +17,7 @@
   "s2_trigger_delay_days": NaN,
   "first_ks_flag_after_onset": "2014-01-01",
   "ks_flag_delay_days": 0,
-  "run_seconds": 9.7,
+  "run_seconds": 9.9,
   "mae_by_quarter": {
     "2013Q3": 4.922,
     "2013Q4": 4.0777,
